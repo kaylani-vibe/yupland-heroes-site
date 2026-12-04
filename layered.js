@@ -1,7 +1,7 @@
 (() => {
   const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
-  if (requestedLanguage === 'en' && !window.location.pathname.endsWith('/en.html')) {
-    const englishUrl = new URL('en.html', window.location.href);
+  if (requestedLanguage === 'en' && window.location.pathname !== '/en/') {
+    const englishUrl = new URL('/en/', window.location.origin);
     englishUrl.search = window.location.search;
     englishUrl.searchParams.delete('lang');
     englishUrl.hash = window.location.hash;
@@ -118,7 +118,9 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) launchDialog.close();
   });
   langButton.addEventListener('click', () => {
-    const nextPage = new URL(language === 'ru' ? 'en.html' : './', window.location.href);
+    const nextLanguage = language === 'ru' ? 'en' : 'ru';
+    try { localStorage.setItem('yupland.site.language.v1', nextLanguage); } catch {}
+    const nextPage = new URL(nextLanguage === 'en' ? '/en/' : '/', window.location.origin);
     nextPage.hash = window.location.hash;
     window.location.assign(nextPage.href);
   });
@@ -166,8 +168,8 @@
     const mode = dialog.dataset.mode;
     const params = new URLSearchParams({lang: language, session: demoSession});
     frame.src = mode === 'mini'
-      ? 'demos/buckwheat/index.html?' + params
-      : 'experience.html?v=20261105-light-3&embed=demo&' + params + '#demo';
+      ? '/demos/buckwheat/index.html?' + params
+      : '/experience.html?v=20261105-light-3&embed=demo&' + params + '#demo';
     demoTimeout = window.setTimeout(failDemo, 15000);
   }
   function openDemo(mode, trigger) {
@@ -200,7 +202,7 @@
       dialog.close();
       openLaunch(origin);
     } else if (event.data.type === 'yupland:open-guide') {
-      window.location.assign(new URL('guides/first-outing.html', window.location.href));
+      window.location.assign(new URL('/guides/first-outing.html', window.location.origin));
     }
   });
   document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
@@ -299,7 +301,7 @@
     document.addEventListener('visibilitychange', syncThoughts);
     syncThoughts();
   }
-  setLanguage(window.location.pathname.endsWith('/en.html') || new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ru');
+  setLanguage(window.location.pathname === '/en/' || window.location.pathname.endsWith('/en.html') || new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ru');
   if (location.hash === '#creator-vision') {
     requestAnimationFrame(() => document.getElementById('creator-vision')?.scrollIntoView({behavior:'instant'}));
   }

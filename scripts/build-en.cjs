@@ -26,7 +26,7 @@ if (translated !== total) throw new Error(`Translated ${translated} of ${total} 
 html = html.replace('<html lang="ru">', '<html lang="en">');
 html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Yupland Heroes is a fantasy world where you choose your own path. Explore, build, trade and fight. Try the demo and start playing.">');
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Yupland Heroes — explore a world, choose your path</title>');
-html = html.replace('<link rel="canonical" href="https://heroes.yupland.io/">', '<link rel="canonical" href="https://heroes.yupland.io/en.html">');
+html = html.replace('<link rel="canonical" href="https://heroes.yupland.io/">', '<link rel="canonical" href="https://heroes.yupland.io/en/">');
 html = html.replace(/<link rel="alternate" hreflang="x-default" href="https:\/\/heroes\.yupland\.io\/">/, '<link rel="alternate" hreflang="x-default" href="https://heroes.yupland.io/">');
 
 // Static labels without data-i18n are used in dialogs and accessible names.
@@ -87,15 +87,25 @@ newsHtml = newsHtml.replace(
 html = html.slice(0, newsStart) + newsHtml + html.slice(creatorStart);
 if (/[А-Яа-яЁё]/.test(html)) throw new Error('Cyrillic copy remains in en.html; update the English translation');
 
-const output = path.join(root, 'en.html');
+// The English page lives at /en/. Prefix shared relative files, but keep
+// fragment links untouched so navigation and inline SVG references stay local.
+const cleanHtml = html.replace(/\b(src|srcset|href|data-deferred-src|data-deferred-srcset|data-blink-src)="([^"]+)"/g,
+  (full, attribute, value) => /^(assets\/|guides\/|demos\/|[^/]+\.(?:js|css)(?:\?|$))/.test(value)
+    ? `${attribute}="../${value}"` : full);
+const output = path.join(root, 'en', 'index.html');
+const legacyOutput = path.join(root, 'en.html');
+const legacyHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://heroes.yupland.io/en/"><meta http-equiv="refresh" content="0;url=/en/"><script>location.replace("/en/" + location.search + location.hash);</script><title>Yupland Heroes — explore a world, choose your path</title></head><body><a href="/en/">English version</a></body></html>\n';
 if (process.argv.includes('--check')) {
-  if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== html) {
-    console.error('en.html is out of date; run scripts/build-en.cjs');
+  if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== cleanHtml ||
+      !fs.existsSync(legacyOutput) || fs.readFileSync(legacyOutput, 'utf8') !== legacyHtml) {
+    console.error('English pages are out of date; run scripts/build-en.cjs');
     process.exitCode = 1;
   } else {
-    console.log('en.html is current');
+    console.log('English pages are current');
   }
 } else {
-  fs.writeFileSync(output, html);
-  console.log('Generated en.html');
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, cleanHtml);
+  fs.writeFileSync(legacyOutput, legacyHtml);
+  console.log('Generated en/index.html and en.html redirect');
 }

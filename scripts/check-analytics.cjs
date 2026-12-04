@@ -21,7 +21,7 @@ const document = {
 };
 const context = {
   Element, document,
-  location: {hostname: 'heroes.yupland.io', pathname: '/en.html'},
+  location: {hostname: 'heroes.yupland.io', pathname: '/en/'},
   window: {posthog: {capture: (...args) => captured.push(args)}},
 };
 vm.runInNewContext(source, context);
@@ -36,14 +36,14 @@ const telegram = new Element({}, {classes: ['launch-telegram']});
 click({target: new Element({'.launch-option': telegram})});
 assert.deepEqual(captured[0][0], 'site_game_launch_clicked');
 assert.deepEqual(JSON.parse(JSON.stringify(captured[0][1])), {
-  destination: 'telegram', placement: 'demo', page: '/en.html', language: 'en',
+  destination: 'telegram', placement: 'demo', page: '/en/', language: 'en',
 });
 
 const demo = new Element({'section[id]': section}, {dataset: {play: 'demo'}});
 click({target: new Element({'[data-play]': demo})});
 assert.deepEqual(captured[1][0], 'site_demo_started');
 assert.deepEqual(JSON.parse(JSON.stringify(captured[1][1])), {
-  demo_type: 'raid', placement: 'demo', page: '/en.html', language: 'en',
+  demo_type: 'raid', placement: 'demo', page: '/en/', language: 'en',
 });
 
 document.documentElement.dataset = {raidSlotReady: 'true'};
