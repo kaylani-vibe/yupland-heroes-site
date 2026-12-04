@@ -482,6 +482,10 @@ html:not([data-motion-ready="true"]) [data-motion-toggle]{display:none}
 .mobile-menu-dialog #nav a:nth-child(2){animation-delay:.025s}.mobile-menu-dialog #nav a:nth-child(3){animation-delay:.05s}.mobile-menu-dialog #nav a:nth-child(4){animation-delay:.075s}.mobile-menu-dialog #nav a:nth-child(5){animation-delay:.1s}.mobile-menu-dialog #nav a:nth-child(6){animation-delay:.125s}
 .mobile-menu-dialog #nav a[aria-current]{color:var(--yellow);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .mobile-menu-dialog #nav [data-launch]{margin-top:20px;justify-content:center;border:0;border-radius:3px;background:var(--yellow);color:#111;font:400 25px/1.2 var(--display);text-transform:uppercase}
+.mobile-menu-preferences{display:none;margin-top:18px;padding:12px 0;border-top:1px solid #ffffff40}
+.mobile-menu-preferences .motion-setting{width:100%;justify-content:space-between;gap:16px;padding:12px;border-color:transparent;background:#080808a8;text-align:left;font-size:16px}
+.mobile-menu-preferences .motion-setting[aria-pressed="true"]{border-color:transparent;color:#ffe500}
+@media(max-width:760px){.site-head .motion-setting,.site-footer>.motion-setting{display:none!important}.mobile-menu-preferences{display:block}}
 html.mobile-menu-open{overflow:hidden}
 @keyframes menu-link-in{from{opacity:.7;transform:translateX(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mobile-menu-dialog #nav a{animation:none}}

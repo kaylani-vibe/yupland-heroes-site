@@ -36,7 +36,9 @@
     if (!dialog.open || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const href = link.getAttribute('href');
     handoff = link.hasAttribute('data-launch');
-    target = href.startsWith('#') ? document.getElementById(href.slice(1))?.querySelector('h2,h3') : null;
+    const destination = new URL(href, location.href);
+    target = destination.origin === location.origin && destination.pathname === location.pathname && destination.hash
+      ? document.getElementById(destination.hash.slice(1))?.querySelector('h2,h3') : null;
     shut();
   }));
   dialog.addEventListener('close', () => {
