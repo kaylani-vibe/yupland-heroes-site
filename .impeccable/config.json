@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "layered.css"
+        ],
+        "createdAt": "2026-12-04T10:58:26.071Z",
+        "reason": "Agent: Arial Narrow is the existing condensed control face documented at layered.css:115; PR #11 did not change it"
+      }
+    ]
+  }
+}
