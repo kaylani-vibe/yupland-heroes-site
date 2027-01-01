@@ -73,6 +73,14 @@ article:has(.result){width:min(92vw,65dvh,432px);margin-top:min(7vw,5dvh,32px)}
 @media(max-height:500px){article,article:has(.result){width:min(90vw,335px);margin:35px auto}#shade{display:block}}
 
 #message{top:auto;bottom:15%;z-index:4}
+
+#dash{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(7%,env(safe-area-inset-bottom));width:clamp(64px,18vw,82px);aspect-ratio:1;border:2px solid #ffdc82;border-radius:50%;background:radial-gradient(circle,#095d7c 34%,#022237 61%,transparent 63%),conic-gradient(#63ffef var(--charge,0%),#174059 0);color:#e8ffff;text-shadow:0 3px #00344f;box-shadow:0 3px #71461f,0 6px 12px #001e38aa,inset 0 0 0 2px #06192d;font:800 40px/1 system-ui;cursor:pointer;touch-action:none;padding:0}
+#dash:active{transform:translateY(3px);filter:brightness(1.4)}
+#dash:after{content:"Разгон";position:absolute;top:106%;left:0;width:100%;font:800 13px system-ui;text-shadow:0 1px 3px black,0 1px 4px black}
+body:has(#shade:not([hidden])) #dash{display:none}
+#hint{bottom:24%;font-size:13px;width:min(88%,375px)}
+#message{bottom:24%}
+@media(max-height:500px){#hint{width:53%;bottom:3%}#dash{bottom:10%}}
 </style>
 <div id="risk"></div><canvas id="sea"></canvas>
 <div id="hud"><div class="row"><div id="stats" class="case">
@@ -82,10 +90,10 @@ article:has(.result){width:min(92vw,65dvh,432px);margin-top:min(7vw,5dvh,32px)}
 <div class="stat"><svg viewBox="65 840 310 310"><image width="1254" height="1254" href="loot.webp"/></svg><div><small>Мусор</small><b id="junk" aria-live="polite">0</b></div></div>
 </div><button id="pause" class="case" aria-label="Пауза">Ⅱ</button></div>
 <div class="case" id="meter">Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span></div></div>
-<div id="hint"><strong>Ныряй пальцем или стрелками</strong>Подплыви к кладу и всплыви с добычей</div><div id="message" role="status"></div>
+<button id="dash" aria-label="Разгон, нажимай часто">×</button><div id="hint"><strong>Ныряй пальцем или стрелками</strong>Для разгона часто жми × или пробел.<br>Всплыви, чтобы сохранить золото.</div><div id="message" role="status"></div>
 <div id="shade" hidden><article><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="info"></div><div class="buttons"><button id="again">Заново</button><button id="go">Продолжить</button></div></div></article></div>
 <script>
-const assets=['water.webp','loot.webp','mask.webp','rock.webp','garden.webp','fauna.webp','extra.webp']
+const assets=['water.webp','loot.webp','lirian.webp','rock.webp','garden.webp','fauna.webp','extra.webp','gold.webp']
 // Side elevation of travelling water waves. Coordinates in metres.
 function swell(m){
  let h=0
@@ -291,7 +299,7 @@ function reef(L,R,X,Y,front){
  let a=base+12,kind=[14,12,13,14,15,13][z],w=6.4+rnd(j,78)*2.1
  let b=bottom(a)
  if(b>48)kind=15
- if(rnd(j,84)>.16)for(let width=w;width>=4.8;width-=.6){
+ if(!trench(j*2+1)&&rnd(j,84)>.16)for(let width=w;width>=4.8;width-=.6){
     let height=width*(kind===15?.62:.87),root=bed(a,width,height)
     if(root===null)continue
     sprout(kind,X(a),Y(root),width*S,height*S,rnd(j,85)>.5?1:-1,0,.78);break
@@ -299,12 +307,14 @@ function reef(L,R,X,Y,front){
  for(let k=0;k<4;k++){
  let i=j*4+k,m=base+k*6+rnd(i,200)*3,depth=bottom(m)
  let h=(z===1?7:3)+rnd(i,151)*5
+ if(depth>60)continue
  let root=bed(m,h*.85,h);if(root===null)continue
  sprout(pool[floor(rnd(i,152)*5)],X(m),Y(root),S*h*.85,S*h,rnd(i,153)<.5?-1:1,i,.34)
  }
  }
  for(let k=0;k<16;k++){
  let i=j*16+k,a=base+1.5*k+rnd(i,102)*.55,b=bottom(a)
+ if(b>60)continue
  if(abs(a-item(Math.round(a/12)).a)<(front?1.6:1.9))continue
  if(rnd(i,105)<(front?.5:.24))continue
  let id=b>38?[8,3,11,2][floor(rnd(i,103)*4)]:pool[floor(rnd(i,103)*5)]
@@ -328,7 +338,7 @@ function reef(L,R,X,Y,front){
  }
  let phase=t*.42+j*17
  let id=[1,4,2,0,3,1][z],m=base+sin(phase)*5.8
- let b=min(bottom(base),bottom(m))-6+sin(t*1.2+j)*.8
+ let b=min(40,bottom(base),bottom(m))-6+sin(t*1.2+j)*.8
  faunaAt(id,X(m),Y(b),[5.5,2,3.8,7.8,2.4][id]*S,cos(phase)>0?1:-1,phase*4,.84)
  if(id===1)for(let k=1;k<4;k++)faunaAt(id,X(m+cos(k*3.1)*k*.8),Y(b-1.6+sin(t+k)),1.28*S,cos(phase)>0?1:-1,phase*5+k,.82)
  if(id===2||id===3)for(let k=1;k<=3;k++)faunaAt(2,X(base+7+k*1.55),Y(7+k*2+sin(t+k)),(2+k*.45)*S,1,t*3+k,.72)
@@ -338,9 +348,9 @@ let strokePhase=0,tiltSpeed=0,bodyFlex=0,heading=1,effort=0
 function diver(ax,ay,above,inhale,u){
  const speed=min(1,hypot(vx,vy)/5)
  effort+=(speed-effort)*(1-Math.exp(-u*6))
- strokePhase+=u*(2.1+effort*6.4)
+ strokePhase+=u*(2.1+effort*(4.4+boost*3.1))
  let pitch=grip?.52:Math.atan2(vy,abs(vx)+1)*.84*clamp((bottom(x)-y-2)/3,0,1)
- let target=pitch*(1-above)-above*(.39+inhale*.23)
+ let target=pitch*(1-above)-above*(.13+inhale*.22)
 
  for(let r=u;r>0;r-=1/90){
  let h=min(1/90,r)
@@ -354,22 +364,21 @@ function diver(ax,ay,above,inhale,u){
  const jolt=recoil(),swing=jolt?jolt*cos((hitAt-clock)*9):0
  c.save();c.translate(ax+(bite?.dx||0)*S*.92*jolt,ay+S*(.085*sin(strokePhase)*effort+((bite?.dy||0)*.62-.25)*jolt))
  c.scale(side*(.62+.38*abs(heading)),1);c.rotate(angle-.25*swing-.1*jolt)
- let s=S*6.4/720;c.scale(s,s)
- // Draw the two fin kicks at their own hip joints. Keep the shoulder, face and mask registered.
- let k=y===0?0:grip?2:1,sy=[0,414,798][k],dy=[-195,-192,-196][k]
- c.translate(-600,0)
- for(let leg=0;leg<2;leg++){
- let hx=leg?455:444,hy=leg?106:57
- c.save();c.translate(hx,hy)
- let kick=.24*jolt+(.09+.18*effort)*(.5+.5*sin(strokePhase+leg*.32))
- c.rotate(bodyFlex+(leg?kick:-kick));c.translate(-hx,-hy)
- c.beginPath()
- if(leg){c.moveTo(210,165);c.lineTo(387,95);c.lineTo(474,79);c.lineTo(488,159);c.lineTo(210,234)}
- else{c.moveTo(210,-32);c.lineTo(485,-32);c.lineTo(481,86);c.lineTo(350,95);c.lineTo(210,126)}
- c.closePath();c.clip();c.drawImage(hero,210,0,290,414,210,-195,290,414);c.restore()
+ const scale=S*6.9/1200
+ c.scale(scale,scale)
+ const k=y===0?0:grip?2:1,sy=[0,435,834][k],h=[423,350,399][k],pivot=[277,213,225][k]
+ c.translate(-710,-pivot)
+ // Axial chain from pelvis to fluke, carrying the stroke down the tail.
+ const joint=614
+ const mid=[290,232,231][k]
+ const drawBody=(start,end)=>c.drawImage(hero,start,sy,end-start,h,start,0,end-start,h)
+ drawBody(joint,1254)
+ for(let right=joint;right>0;right-=32){
+   const left=max(0,right-32),v=(joint-right)/joint
+   const bend=(.014+.031*effort)*sin(strokePhase-v*4.2)+bodyFlex*.077
+   c.translate(right,mid);c.rotate(bend);c.translate(-right,-mid)
+   drawBody(left,right+2)
  }
- c.drawImage(hero,434,sy,656,[414,382,452][k],434,dy,656,[414,382,452][k])
- c.drawImage(hero,210,sy,224,153,210,dy,224,153)
  c.restore()
 }
 
@@ -386,7 +395,7 @@ function creature(id,a,b,w,facing=1){
  c.restore()
 }
 function patrol(i){
- if(!i||abs(i)%4===0)return null
+ if(!i||trench(i)||abs(i)%4===0)return null
  const id=mod(abs(i)-1+(i<0?1:0),3),w=[10.8,2.7,3.2][id]
  const phase=(120-clock)*[.72,.46,.54][id]+rnd(i,926)*6.28
  const limit=min(knot(i),knot(i-1),knot(i+1))*(abs(i)<2?.64:.39)
@@ -441,33 +450,40 @@ function stop(end=false){
  const row=(icon,title,val='',cls='')=>'<div class="line '+cls+'">'+icon+(end?title+'<strong class="'+(String(val).length>9?'long':'')+'">'+val+'</strong>':'<span>'+title+'</span>')+'</div>'
  const p=(a,b,w,h,s=15)=>art(0,a,b,w,h,s)
  const time=Math.ceil(clock)
- const loss=row(art(1,143,724,127,97,13),'Потеряно в нырке',bag+' очк.','loss')
+ const loss=row(art(1,143,724,127,97,13),'Потеряно в нырке',bag+' зол.','loss')
  const junk=row(lost?art(1,158,865,119,102,12):art(2,144,875,120,98,12),'Собрано мусора',cleaned)
  const depth=row(lost?art(1,166,982,103,103,12):art(2,144,765,110,104,12),'Макс. глубина',floor(deepest)+' м')
  const best=max(-1,...found)
- const trophy=best<0?'':row(best===0?art(2,148,990,118,116,12):'<svg style="width:12cqw" viewBox="'+[45,427,826][best%3]+' '+[43,416][floor(best/3)]+' 380 380"><image width="1254" height="1254" href="'+loot.src+'"/></svg>','Лучшая находка',names[best])
- const score=points+(points===1?' очко':' очк.')
+ const trophy=best<0?'':row('<svg style="width:12cqw" viewBox="'+(best%3*512)+' '+(best<3?0:496)+' 512 512"><image width="1536" height="1024" href="'+gold.src+'"/></svg>','Лучшая находка',names[best])
+ const score=points+' зол.'
  $('info').innerHTML=!end?`
  <div class="title">${p(338,170,70,80,8)}<h2 id="heading">Пауза</h2>${p(670,170,76,80,8)}</div>
  <div class="pair"><div class="inset">${p(155,284,114,134,12)}<div>Осталось<strong>${floor(time/60)}:${String(time%60).padStart(2,'0')}</strong></div></div>
  <div class="inset">${p(593,299,117,112,13)}<div>Воздух<strong class="cyan">${Math.ceil(air)} с</strong></div></div></div>
- <div class="inset cargo">${p(160,465,132,103,14)}В сумке<strong>${bag} очк.</strong></div>
+ <div class="inset cargo">${p(160,465,132,103,14)}В сумке<strong>${bag} зол.</strong></div>
  <div class="tip">Всплыви, чтобы сохранить добычу</div>
  ${row(p(140,727,143,76),'Веди пальцем или жми стрелки')}
- ${row(p(137,810,143,88),'Подплыви к находке, Юпик её подберёт')}
+ ${row(p(137,810,143,88),'Жми × или пробел чаще для разгона')}
  ${row(p(137,903,143,86),'Укус отнимает 2–5 с воздуха')}
- ${row(p(137,1000,143,87),'Мусор собирается без очков')}`:
+ ${row(p(137,1000,143,87),'Мусор собирается отдельно')}`:
  lost?`${art(1,270,120,540,225,60,'crest')}<h2 id="heading">ПРОВАЛ</h2>
- <div class="sub">Воздух закончился. Юпика спасли!</div>
+ <div class="sub">Воздух закончился. Лириан спасли!</div>
  <div class="inset total">${art(1,141,579,122,125,13)}Сохранено<strong>${score}</strong></div>${loss+junk+depth}`:
  `${art(2,212,64,656,240,76,'crest')}<h2 id="heading">Итоги экспедиции</h2>
  <div class="sub">Время вышло</div>
  <div class="inset total">Сохранено${art(2,495,489,118,124,13)}<strong>${score}</strong></div>
  ${bag?loss:''}${row(art(2,148,658,114,97,12),'Доставлено находок',found.length)+depth+junk+trophy}`
 }
-const $=id=>document.getElementById(id),cv=$('sea'),c=cv.getContext('2d'),[water,loot,hero,rock,garden,fauna,extra]=assets.map(src=>{let i=new Image;i.src=src;return i})
+const $=id=>document.getElementById(id),cv=$('sea'),c=cv.getContext('2d'),[water,loot,hero,rock,garden,fauna,extra,gold]=assets.map(src=>{let i=new Image;i.src=src;return i})
 const {sin,cos,PI,abs,floor,hypot,min,max}=Math,clamp=(v,l,h)=>max(l,min(h,v)),mod=(v,n)=>(v%n+n)%n
-const values=[1,3,6,10,18,40,0,0,0,0],names=['Монета','Жемчужина','Самоцвет','Амфора','Малый сундук','Большой сундук','Банка','Старый ботинок','Бутылка','Покрышка']
+const values=[1,5,15,40,100,0,0,0,0,0],names=['Монета','Кучка монет','Мешок монет','Сундук','Королевский сундук','Воздух','Банка','Старый ботинок','Бутылка','Покрышка']
+let charge=0,boost=0,lastTap=Infinity
+function accelerate(){
+ if(mode!=='play'||lastTap-clock<.09)return
+ lastTap=clock;charge=min(1,charge+.28)
+}
+$('dash').onpointerdown=e=>{e.preventDefault();accelerate()}
+$('dash').oncontextmenu=e=>e.preventDefault()
 let W,H,S,D,seed,x,y,vx,vy,dir,angle,t,clock,air,mode,spent,held,points,bag,record,breathStart,refill,flash,notice,grip,stick,keys={},trail=[],cam,frame=0,large,deepest,now,high,found
 function resize(){
  W=innerWidth;H=innerHeight;D=min(devicePixelRatio,2);cv.width=W*D;cv.height=H*D;S=min(W/20,H/32);c.setTransform(D,0,0,D,0,0)
@@ -479,32 +495,47 @@ function rnd(i,k=0){
  return ((a^(a>>>16))>>>0)/4294967296
 }
 function reset(){
- beds.clear();bite=null;cleaned=0;contact=null;hitAt=Infinity
+ boost=charge=0;lastTap=Infinity;beds.clear();bite=null;cleaned=0;contact=null;hitAt=Infinity
  strokePhase=tiltSpeed=bodyFlex=effort=0;heading=1;
  $('shade').classList.remove('lost');$('risk').style.opacity=0;
  seed=crypto.getRandomValues(new Uint32Array(1))[0];large=(rnd(0,77)<.5?-1:1)*(3+floor(rnd(0,78)*6))
  x=y=vx=vy=t=cam=points=bag=breathStart=refill=angle=flash=grip=deepest=0;air=30;clock=120;dir=1;mode='ready';spent=new Set;held=[];found=[];trail=[];keys={};stick=null
  $('shade').hidden=true;$('hint').hidden=false;now=performance.now()
 }
+function trench(i){
+ return abs(i)>=3&&mod(abs(i)-3,5)===floor(rnd(Math.sign(i)*(1+floor((abs(i)-3)/5)),701)*3)
+}
 function knot(i){
+ if(trench(i))return 115+4*rnd(i,702)
  if(!i)return 13+rnd(0)*3
  if(i===large)return 33+rnd(i)*9
  if(abs(i)<3)return 16+rnd(i)*14
- return 13+rnd(i)*(mod(i,4)===floor(4*rnd(floor(i/4),99))?75:33)
+ return 13+rnd(i)*33
 }
 function bottom(a){
- let i=floor(a/12),u=clamp((a-i*12-2.65)/6.7,0,1)
+ let i=floor(a/12),start=trench(i)?3.65:2.65,end=trench(i+1)?3.65:2.65
+ let u=clamp((a-i*12-start)/(12-start-end),0,1)
  return knot(i)+(knot(i+1)-knot(i))*u*u*(3-2*u)+.12*sin(a*1.5)+.065*sin(a*4.3)+.035*sin(a*11)
 }
 function roof(i){
- if(abs(i)<2||knot(i)<24||rnd(i,6)>.42)return null
+ if(trench(i)||abs(i)<2||knot(i)<24||rnd(i,6)>.42)return null
  return {x:i*12,y:min(knot(i),knot(i-1),knot(i+1))*.53,r:4+rnd(i,8)}
 }
 function item(i){
- let r=rnd(i,2),id=i===0?0:i===large?5:(i===-1||r<.23)?6+floor(rnd(i,908)*4):r<.32?0:r<.54?1:r<.72?2:r<.87?3:r<.98?4:5
- let a=i*12+(i?rnd(i,1)*1.6-.8:0),b=bottom(a)-[1,1,1,1.2,1.1,1.35,.8,1.1,1.1,1.1][id]
+ let r=rnd(i,2),id=i===0?0:trench(i)?(rnd(i,703)<.42?4:r<.6?1:2):i===large?3:(i===-1||r<.23)?6+floor(rnd(i,908)*4):r<.5?0:r<.74?1:r<.9?2:r<.99?3:4
+ let a=i*12+(i&&!trench(i)?rnd(i,1)*1.6-.8:0),b=bottom(a)-[1,.9,1.3,1.5,1.85,1,.8,1.1,1.1,1.1][id]
  return {a,b,id,i}
 }
+function finds(i){
+ const f=item(i),out=[f]
+ if(!trench(i))return out
+ const add=(id,dx,b)=>out.push({id,a:f.a+dx,b,i:i+'/'+out.length})
+ if(f.id===4){add(3,-2.7,f.b+.75);add(3,2.7,f.b+.75);add(2,0,f.b-2.2)}
+ for(let j=0;j<3;j++)if(rnd(i,704+j)<.74)add(j===2?1:0,(j%2?1:-1)*1.8,46+j*21+rnd(i,720+j)*5)
+ if(rnd(i,708)<.25)add(5,0,77+rnd(i,709)*6)
+ return out
+}
+function bonusLabel(f){return f.id===5?'+'+f.gain+' с':f.id>=6?'+1':'+'+values[f.id]}
 function valid(a,b){
  if(b>min(bottom(a),bottom(a-1),bottom(a+1))-2.15)return false
  let h=roof(Math.round(a/12))
@@ -516,6 +547,7 @@ $('again').onclick=reset
 $('go').onclick=()=>{if(mode==='end')reset();else{mode=clock===120?'ready':'play';$('shade').hidden=true;now=performance.now()}}
 function play(){if(mode==='ready'){mode='play';$('hint').hidden=true;now=performance.now()}}
 onkeydown=e=>{
+ if(['Space','KeyX'].includes(e.code)&&mode==='play'){e.preventDefault();if(!e.repeat)accelerate();return}
  if(e.code==='Escape'){if(mode==='pause')$('go').click();else if(mode!=='end')stop();return}
  if(!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code))return
  e.preventDefault();play();keys[e.code]=1
@@ -531,9 +563,12 @@ function step(dt){
  clock=max(0,clock-dt);flash-=dt;grip=max(0,grip-dt)
  let a=(stick?.a||0)+(keys.ArrowRight||keys.KeyD||0)-(keys.ArrowLeft||keys.KeyA||0)
  let b=(stick?.b||0)+(keys.ArrowDown||keys.KeyS||0)-(keys.ArrowUp||keys.KeyW||0)
+ charge=max(0,charge-dt*1.04)
+ boost+=(min(1,charge*1.42)-boost)*(1-Math.exp(-7*dt))
+ const mult=1+.8*boost
  let n=max(1,hypot(a,b))
  const drag=(v,input)=>1-Math.exp(-dt*(input*v<0?10:input?7.5:6.4))
- vx+=(6*a/n-vx)*drag(vx,a);vy+=((b>0?4:5)*b/n-vy)*drag(vy,b)
+ vx+=(6*mult*a/n-vx)*drag(vx,a);vy+=((b>0?4:5)*mult*b/n-vy)*drag(vy,b)
  if(abs(vx)>.65&&grip<=0)dir=Math.sign(vx)
  if(valid(x+vx*dt,y))x+=vx*dt
  else if(abs(vx)>.12&&y>2&&y>bottom(x)-5){
@@ -552,10 +587,18 @@ function step(dt){
  deepest=max(y,deepest)
  if(y>0){
  air=max(0,air-dt);checkBite()
- let f=item(Math.round(x/12)),d=hypot(f.a-x,f.b-y)
- if(f.b<=50&&!spent.has(f.i)&&air>0&&d<3.6&&visible(f)){
- if(abs(f.a-x)>1.3&&abs(vx)<1)dir=f.a<x?-1:1;grip=.36
- if(d<3.55){spent.add(f.i);if(f.id>=6){cleaned++;say(names[f.id]+' · Мусор +1',1.2)}else{held.push(f);bag+=values[f.id];say(names[f.id]+'  +'+values[f.id],1.2)}trail.push({...f,life:1})}
+ for(const f of finds(Math.round(x/12))){
+   if(spent.has(f.i)||air<=0||hypot(f.a-x,f.b-y)>(typeof f.i==='string'&&f.id===3?4.7:3.35)||!visible(f))continue
+   spent.add(f.i)
+   if(f.id===5){
+     f.gain=min(5,30-air);air+=f.gain;f.gain=Math.round(f.gain);say('Воздух +'+f.gain+' с',1.2)
+   }else{
+     if(abs(f.a-x)>1.3&&abs(vx)<1)dir=f.a<x?-1:1
+     grip=.36
+     if(f.id>=6){cleaned++;say(names[f.id]+' · Мусор +1',1.2)}
+     else{held.push(f);bag+=values[f.id];say(names[f.id]+'  +'+values[f.id],1.2)}
+   }
+   trail.push({...f,life:1})
  }
  if(air<=1e-8){
    air=0;stop(true)
@@ -577,7 +620,8 @@ function visible(f){
 }
 function hud(){
  let m=Math.ceil(clock),h=roof(Math.round(x/12)),under=h&&abs(x-h.x)<h.r+1&&y>h.y
- let slack=min(clock,air)-y/5-(under?1.5:0)
+ $('dash').style.setProperty('--charge',boost*100+'%')
+ let slack=min(clock,air)-y/(5+4*boost)-(under?1.5:0)
  let danger=y>0&&air<8&&mode==='play'
  let phase=mod(t,1.05),beat=Math.exp(-((phase-.16)**2)/.008)+.68*Math.exp(-((phase-.43)**2)/.011)
  const warning=danger?(reduced.matches?.62:.35+.2*(1-air/8)+beat*.43):0
@@ -594,6 +638,7 @@ function hud(){
  $('message').textContent=mode==='end'?'':y>0&&(slack<5||air<8)?(under?(x<h.x?'← К выходу':'К выходу →'):'↑ Всплывай!'):flash>0?notice:refill>0?'Набираем воздух':''
 }
 function icon(id,a,b,w){
+ if(id<6)return c.drawImage(gold,id%3*512,id<3?0:496,512,id<3?491:528,a-w/2,b-w/2,w,w)
  if(id>6)return creature(id-1,a,b,w)
  let col=id%3,row=floor(id/3)
  c.drawImage(loot,[45,427,826][col],[43,416,813][row],380,380,a-w/2,b-w/2,w,w)
@@ -617,6 +662,23 @@ function draw(dt){
  c.save();c.translate(a,b);c.scale((j%2?1:-1)*S/19,S/19);c.fillStyle='#06456d70';c.beginPath();c.ellipse(0,0,8,2.7,0,0,PI*2);c.moveTo(-6,0);c.lineTo(-12,-3);c.lineTo(-12,3);c.fill();c.restore()
  }
  let L=floor(x-W/2/S)-3,R=x+W/2/S+3
+ for(let i=floor(L/12)-1;i<=R/12+1;i++)if(trench(i)){
+   const a=X(i*12)
+   for(let j=0;j<14;j++){
+     let b=Y(6+j*8),radius=S*(4+.5*sin(j+t))
+     let g=c.createRadialGradient(a,b,0,a,b,radius)
+     g.addColorStop(0,'#1dbfbf31');g.addColorStop(1,'#0c95cc00');circle(a,b,radius,g)
+     for(let k=0;k<6;k++){
+       const q=j*6+k
+       circle(a+S*(rnd(i,q+900)*6-3+sin(q+t)*.28),b-S*mod(t*.8+q*1.6,8),S*(.045+rnd(i,q+1000)*.05),'#76eaff77')
+     }
+   }
+   if(abs(x-i*12)<8&&y<18){
+     c.save();c.textAlign='center';c.font='800 14px system-ui';c.lineWidth=4;c.strokeStyle='#032443';c.fillStyle='#a7ffff'
+     const msg='↓ '+floor(knot(i))+' м'
+     c.strokeText(msg,a,Y(9));c.fillText(msg,a,Y(9));c.restore()
+   }
+ }
  reef(L,R,X,Y,false)
  reef(L,R,X,Y,true)
  for(let j=floor(L/12)-1;j<=R/12+1;j++){
@@ -654,14 +716,14 @@ function draw(dt){
  c.restore()
 
  for(let i=floor(L/12);i<=R/12+1;i++){
- let f=item(i);if(spent.has(i)||f.b>50)continue
- let a=X(f.a),b=Y(f.b),w=[2.5,2.7,2.5,3,3.4,4,2.2,2.7,2.5,2.6][f.id]*S
- if(f.id<6){
+ for(const f of finds(i)){if(spent.has(f.i))continue
+ let a=X(f.a),b=Y(f.b),w=(f.id===3&&typeof f.i==='string'?2.15:[2.3,2.65,2.9,3.2,3.95,3,2.2,2.7,2.5,2.6][f.id])*S
+ if(f.id<5){
  let g=c.createRadialGradient(a,b,0,a,b,w);g.addColorStop(0,'#ffec8dc9');g.addColorStop(1,'#ffce5000');circle(a,b,w,g)
  c.fillStyle='#fff4ae';c.font='bold '+(12+4*sin(t*4+i))+'px serif';c.fillText('✦',a+w*.27,b-w*.3)
  }
  icon(f.id,a,b+(f.id<3?sin(3*t)*2:0),w)
- }
+ }}
  wildlife(L,R,X,Y)
  let ax=W/2,above=clamp(1-y/2,0,1),inhale=sin(PI*refill/1.5)
  let ay=Y(y)+above*(lineAt(ax+dir*2*S)-S*(.02+.32*inhale))
@@ -677,7 +739,7 @@ function draw(dt){
    c.strokeText(hitText,ax,b);c.fillText(hitText,ax,b);c.restore()
  }
  trail=trail.filter(f=>(f.life-=u)>0)
- for(let f of trail){let q=f.life;c.save();c.globalAlpha=min(1,q*2);c.font='900 23px system-ui';c.fillStyle=f.id>=6?'#8df2dc':'#ffea84';c.strokeStyle=f.id>=6?'#053c44':'#472701';c.lineWidth=4;c.textAlign='center';if(q>.6){let v=(1-q)*2.5;icon(f.id,X(f.a)*(1-v)+(ax+dir*S*2)*v,Y(f.b)*(1-v)+ay*v,S*2*q)}let a=X(f.a),b=min(Y(f.b)-30,ay-1.85*S)-(1-q)*65;c.strokeText(f.id>=6?'+1':'+'+values[f.id],a,b);c.fillText(f.id>=6?'+1':'+'+values[f.id],a,b);c.restore()}
+ for(let f of trail){let q=f.life;c.save();c.globalAlpha=min(1,q*2);c.font='900 23px system-ui';c.fillStyle=f.id>=6?'#8df2dc':'#ffea84';c.strokeStyle=f.id>=6?'#053c44':'#472701';c.lineWidth=4;c.textAlign='center';if(q>.6){let v=(1-q)*2.5;icon(f.id,X(f.a)*(1-v)+(ax+dir*S*2)*v,Y(f.b)*(1-v)+ay*v,S*2*q)}let a=clamp(X(f.a),35,W-35),b=min(Y(f.b)-30,ay-1.85*S)-(1-q)*65-(f.id===4?25:f.id===2?50:0);c.strokeText(bonusLabel(f),a,b);c.fillText(bonusLabel(f),a,b);c.restore()}
  if(stick){let {x:a,y:b,a:p,b:q}=stick;circle(a,b,42,'#062e4999');c.strokeStyle='#ffeeac';c.lineWidth=2;c.stroke();circle(a+p*32,b+q*32,16,'#ffcf68')}
  hud()
 }
@@ -687,6 +749,6 @@ function run(ms){
  for(let r=dt;r>0&&mode==='play';r-=1/60)step(min(r,1/60))
  draw(min(dt,.1));requestAnimationFrame(run)
 }
-Promise.all([hero,water,loot,rock,garden,fauna,extra].map(i=>i.decode())).then(()=>{prepareFauna();reset();requestAnimationFrame(run)}).catch(()=>{$('hint').textContent='Не удалось загрузить океан. Открой игру ещё раз.'})
+Promise.all([hero,water,loot,rock,garden,fauna,extra,gold].map(i=>i.decode())).then(()=>{prepareFauna();reset();requestAnimationFrame(run)}).catch(()=>{$('hint').textContent='Не удалось загрузить океан. Открой игру ещё раз.'})
 
 </script></html>
