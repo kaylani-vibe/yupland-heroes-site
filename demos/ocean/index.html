@@ -4,31 +4,36 @@
 body{margin:0;background:#00243a;font:600 15px system-ui;color:#fff4de;overflow:hidden}
 canvas{display:block;width:100vw;height:100dvh}
 #hud{position:fixed;top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(96%,510px);pointer-events:none;text-shadow:0 2px 2px #001c29;font-variant-numeric:tabular-nums}
-.row{display:flex;align-items:center;gap:6px;justify-content:center}
-.case{background:linear-gradient(#215064,#052336 60%,#103348) padding-box,linear-gradient(#fff6b8,#dc9135 36%,#78350c 68%,#ffda79) border-box;border:2px solid transparent;box-shadow:0 2px 0 #482918,0 4px 8px #001d3466,inset 0 0 0 2px #001d2b,inset 0 4px 6px #89fdff55;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px}
-#stats{flex:1;gap:0;height:52px;justify-content:space-evenly}
-.stat{display:flex;align-items:center;gap:4px}
-b{font-size:clamp(16px,4.6vw,20px);line-height:1.04;display:block}
-small{font-size:clamp(10px,2.7vw,12px);color:#bae6eb;display:block;font-weight:600}
-i{height:28px;width:1px;background:linear-gradient(transparent,#fbcb76,transparent)}
-#pause{flex:none;pointer-events:auto;color:#ffdc81;width:46px;height:46px;border-radius:50%;font:bold 20px system-ui;padding:0}
-svg{width:26px;aspect-ratio:1;height:auto}
-#meter{margin:6px auto;width:84%;font-size:13px;border-radius:22px;padding:4px 12px;color:#bdffff}
-#track{height:12px;flex:1;overflow:hidden;background:#020f21;border-radius:8px;box-shadow:0 1px #ffffff50}
-#fill{height:100%;background:repeating-linear-gradient(90deg,transparent 0 9%,#062d4155 9% 10%),linear-gradient(#dbffff,#35e8f9 40%,#0095cf);transform-origin:left}
-#air{min-width:32px;text-align:right}
-#hint,#message{position:fixed;text-align:center;left:50%;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:95%;padding:10px 16px;box-shadow:0 4px 15px #00111a33;border:1px solid #fff4bd75;border-radius:18px;background:#042438df;line-height:1.4}
-#hint{bottom:max(5%,env(safe-area-inset-bottom));font-size:14px}
-#hint strong{display:block;color:#ffdf89;font-size:17px}
-#message{top:calc(100px + env(safe-area-inset-top));color:#ffe28d}
+#hud{width:min(95%,510px);z-index:4;color:#edf8fb}
+.case,.row{display:flex;align-items:center;background:linear-gradient(#12374cef,#092339f7);border:1px solid #477f99;border-radius:14px;box-shadow:0 2px 6px #0016274a,inset 0 1px 3px #8eeaff24}
+#stats{display:flex;flex:1;align-items:center;height:clamp(42px,10vw,50px);justify-content:space-evenly}
+.stat{display:flex;align-items:center;gap:4px;line-height:1.04}
+.stat .emblem{width:clamp(19px,6.1vw,30px);height:auto;aspect-ratio:1;}
+.stat b{font-size:clamp(14px,4.2vw,19px);font-weight:680;display:block;margin-top:1px}
+.stat small{font-size:clamp(10px,2.7vw,12px);color:#bae6eb;display:block;font-weight:550;white-space:nowrap}
+i{height:25px;width:1px;background:#416982}
+#pause{pointer-events:auto;color:#8dccde;width:44px;height:42px;border:0;background:none;font:bold 20px system-ui;padding:0;cursor:pointer}
+#meter{margin:5px 0 0;width:100%;height:clamp(31px,8vw,40px);font-size:clamp(13px,3.55vw,16px);padding:0 12px;color:#c0e8ee;gap:9px}
+.emblem{display:grid;place-items:center;flex:none;width:22px;aspect-ratio:1}
+#pause .emblem,#dash .emblem{display:flex;align-items:center;justify-content:center;gap:4px;margin:auto;filter:drop-shadow(0 1px 1px #041422)}
+#pause .emblem:before,#pause .emblem:after,#dash .emblem:before,#dash .emblem:after{content:"";background:linear-gradient(135deg,#fff3a1,#ffca3c 60%,#d68017)}
+#pause .emblem:before,#pause .emblem:after{width:5px;height:17px;border-radius:1.5px}
+#dash .emblem{width:32px;height:26px;gap:2px}
+#dash .emblem:before,#dash .emblem:after{width:14px;height:20px;clip-path:polygon(0 0,48% 0,100% 50%,48% 100%,0 100%,50% 50%)}
+#track{height:12px;flex:1;overflow:hidden;background:#082035;border-radius:8px;box-shadow:0 0 0 1px #376180}
+#fill{height:100%;background:linear-gradient(#86edfa,#2eb6c4);transform-origin:left;border-radius:8px}
+#air,#depth{min-width:36px;text-align:center}
+.urgent #fill{background:linear-gradient(#f7967f,#dc584a)}
+.urgent #air{color:#ff998b}
+#hint,#message{text-align:center;pointer-events:none;width:max-content;padding:6px 15px;border:1px solid #40738b;background:#082539eb;color:#dcedef;font:550 13px/1.35 system-ui}
+#hint{position:fixed;bottom:max(5%,env(safe-area-inset-bottom));right:3%;width: min(65%,320px);border-radius:14px}
+#hint strong{font-weight:750;color:#cceffa;margin-bottom:3px}
+#message{margin:-1px auto 0;border-radius:0 0 18px 18px;border-top:0;max-width:90%}
+.urgent #message{background:#491d2bef;border-color:#873b42;color:#ffefe2;font-weight:750}
 #message:empty,[hidden]{display:none!important}
-@media(max-width:430px){svg{width:21px}.stat{gap:2px}}
-@media(max-width:374px){svg{width:18px}.stat{gap:1px}}
-@media(max-width:347px){.stat svg{display:none}}
-@media(max-height:500px){#stats{height:42px}#meter{margin:3px auto}#hint{bottom:2%;padding:5px 10px}}
-
+@media(max-width:365px){.stat{gap:1px}.stat .emblem{width:17px}#pause{width:36px}}
+@media(max-width:338px){.stat .emblem{display:none}}
 #risk{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#ff000036,#f7000080 64%,#ba0000e6);opacity:0;z-index:3}
-#junk{color:#8df2dc}.stat small{white-space:nowrap}
 #shade{position:fixed;inset:0;display:grid;place-items:center;background:#00162866;z-index:6;overflow:auto;touch-action:pan-y}
 body:has(#shade:not([hidden])) :is(#hud,#message,#risk,#hint){visibility:hidden}
 #shade.lost{background:radial-gradient(ellipse,#0c131d55,#450615aa 75%,#770812ed)}
@@ -71,29 +76,47 @@ article:has(.result){width:min(92vw,65dvh,432px);margin-top:min(7vw,5dvh,32px)}
 .result .loss{color:#ff826a;background:#3a2024;border:1px solid #984132;border-radius:2.7cqw;margin-bottom:3cqw;height:12cqw}
 .lost .buttons{padding:0 6cqw}
 @media(max-height:500px){article,article:has(.result){width:min(90vw,335px);margin:35px auto}#shade{display:block}}
+/* Only the silhouette projects above the panel rim. */
+.lost .crest{clip-path:polygon(0 35%,29% 35%,31% 26%,34% 15%,38% 9%,43% 5%,48% 4%,52% 6%,55% 9%,56% 16%,61% 18%,66% 23%,70% 30%,72% 35%,100% 35%,100% 100%,0 100%)}
+#shade:not(.lost) .crest{clip-path:polygon(0 32%,33% 32%,35% 18%,38% 10%,48% 10%,50% 5%,53% 5%,56% 9%,63% 9%,66% 16%,62% 32%,100% 32%,100% 100%,0 100%)}
+.panel .line .boost-key{width:12.9cqw;height:6.1cqw;margin:0 1.05cqw;mask-image:none;display:flex;align-items:center;justify-content:center;gap:.45cqw;border-radius:1.55cqw;border:1px solid #477186;background:linear-gradient(#2c5664,#142f40 55%,#102232);box-shadow:inset 0 1px 1px #b6fcff85,0 .4cqw .65cqw #0009}
+.boost-key::before,.boost-key::after{content:"";width:2.55cqw;height:3.55cqw;background:linear-gradient(135deg,#fff3a1,#ffca3c 60%,#d68017);clip-path:polygon(0 0,48% 0,100% 50%,48% 100%,0 100%,50% 50%)}
+/* Clip the original artwork, keeping the HUD background visible between silhouettes. */
+#hud .emblem .art{mask-image:none}
+[data-icon="clock"] .art{clip-path:url(#rim-clock)}
+[data-icon="air"] .art{clip-path:url(#rim-air)}
+[data-icon="coin"] .art{clip-path:url(#rim-coin)}
+[data-icon="bag"] .art{clip-path:url(#rim-bag)}
+[data-icon="trash"] .art{clip-path:url(#rim-trash)}
 
-#message{top:auto;bottom:15%;z-index:4}
+#dash{position:fixed;z-index:4;left:max(5%,env(safe-area-inset-left));bottom:max(5%,env(safe-area-inset-bottom));width:clamp(72px,21.5vw,94px);aspect-ratio:1;border:1px solid #65afc6;border-radius:50%;background:linear-gradient(#123b54f2,#07243bf7) padding-box,conic-gradient(#93f5ff var(--charge,0%),#306584 0) border-box;border:3px solid transparent;color:#e3eef0;box-shadow:0 3px 8px #001e3844;display:grid;place-content:center;justify-items:center;gap:3px;font:650 12px system-ui;cursor:pointer;padding:0}
 
-#dash{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(7%,env(safe-area-inset-bottom));width:clamp(64px,18vw,82px);aspect-ratio:1;border:2px solid #ffdc82;border-radius:50%;background:radial-gradient(circle,#095d7c 34%,#022237 61%,transparent 63%),conic-gradient(#63ffef var(--charge,0%),#174059 0);color:#e8ffff;text-shadow:0 3px #00344f;box-shadow:0 3px #71461f,0 6px 12px #001e38aa,inset 0 0 0 2px #06192d;font:800 40px/1 system-ui;cursor:pointer;touch-action:none;padding:0}
-#dash:active{transform:translateY(3px);filter:brightness(1.4)}
-#dash:after{content:"Разгон";position:absolute;top:106%;left:0;width:100%;font:800 13px system-ui;text-shadow:0 1px 3px black,0 1px 4px black}
-body:has(#shade:not([hidden])) #dash{display:none}
-#hint{bottom:24%;font-size:13px;width:min(88%,375px)}
-#message{bottom:24%}
-@media(max-height:500px){#hint{width:53%;bottom:3%}#dash{bottom:10%}}
+#dash:active{transform:translateY(2px);filter:brightness(1.25)}
+body:has(#shade:not([hidden])) #dash,.desktop{display:none}
+@media(hover:hover) and (pointer:fine){.desktop{display:inline}.mobile{display:none}#hint{left:50%;right:auto;transform:translateX(-50%);bottom:4%}}
+@media(max-height:500px){#stats,#pause{height:36px}#meter{margin-top:3px;height:26px}#hint{bottom:2%;padding:4px;font-size:12px}#dash{left:2%}}
+@media(max-width:720px) and (hover:hover){#hint{left:auto;right:3%;transform:none}}
 </style>
 <div id="risk"></div><canvas id="sea"></canvas>
-<div id="hud"><div class="row"><div id="stats" class="case">
-<div class="stat"><svg viewBox="0 0 32 32"><g fill="#ffc65d"><rect x="12" width="8" height="6" rx="1"/><circle cx="16" cy="18" r="13" stroke="#9e570e"/><circle cx="16" cy="18" r="10" fill="#073248" stroke="#fff4ba"/><path d="M15 10h2v7l5 3-1 2-6-4z"/></g></svg><div><small>Время</small><b id="time">2:00</b></div></div><i></i>
-<div class="stat"><svg viewBox="45 55 360 360"><image width="1254" height="1254" href="loot.webp"/></svg><div><small>Сохранено</small><b id="score" style="color:#ffdc74">0</b></div></div><i></i>
-<div class="stat"><svg viewBox="430 430 360 360"><image width="1254" height="1254" href="loot.webp"/></svg><div><small>В сумке</small><b id="bag">+0</b></div></div><i></i>
-<div class="stat"><svg viewBox="65 840 310 310"><image width="1254" height="1254" href="loot.webp"/></svg><div><small>Мусор</small><b id="junk" aria-live="polite">0</b></div></div>
-</div><button id="pause" class="case" aria-label="Пауза">Ⅱ</button></div>
-<div class="case" id="meter">Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span></div></div>
-<button id="dash" aria-label="Разгон, нажимай часто">×</button><div id="hint"><strong>Ныряй пальцем или стрелками</strong>Для разгона часто жми × или пробел.<br>Всплыви, чтобы сохранить золото.</div><div id="message" role="status"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<clipPath id="rim-trash" clipPathUnits="objectBoundingBox"><path d="M.32 .38L.36 .365L.625 .23C.62 .14 .77 .14 .898 .24Q1 .32 .97 .394L.957 .41Q1 .54 .92 .60L.625 .76C.39 .975 .06 .49 .32 .38Z"/></clipPath>
+<clipPath id="rim-bag" clipPathUnits="objectBoundingBox"><path d="M.01 .47Q.02 .215 .18 .20L.68 .122Q.925 .09 .966 .377L.98 .465L.96 .48L.953 .756L.40 .87L.03 .75Z"/></clipPath>
+<clipPath id="rim-clock" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".61" r=".37"/><rect x=".39" y=".04" width=".22" height=".115" rx=".03"/><rect x=".436" y=".13" width=".13" height=".14"/><path d="M.71 .31L.75 .27L.81 .32L.77 .37Z"/></clipPath>
+<clipPath id="rim-air" clipPathUnits="objectBoundingBox"><circle cx=".472" cy=".43" r=".345"/><circle cx=".835" cy=".707" r=".084"/><circle cx=".628" cy=".88" r=".066"/></clipPath>
+<clipPath id="rim-coin" clipPathUnits="objectBoundingBox"><ellipse cx=".53" cy=".52" rx=".347" ry=".423" transform="rotate(44 .53 .52)"/></clipPath>
+</defs></svg>
+<div id="hud"><div class="row"><div id="stats">
+<div class="stat"><span class="emblem" data-icon="clock" aria-hidden="true"></span><div><small>Время</small><b id="time">2:00</b></div></div><i></i>
+<div class="stat"><span class="emblem" data-icon="coin" aria-hidden="true"></span><div><small>Сохранено</small><b id="score">0</b></div></div><i></i>
+<div class="stat"><span class="emblem" data-icon="bag" aria-hidden="true"></span><div><small>В сумке</small><b id="bag">+0</b></div></div><i></i>
+<div class="stat"><span class="emblem" data-icon="trash" aria-hidden="true"></span><div><small>Мусор</small><b id="junk" aria-live="polite">0</b></div></div>
+</div><i></i><button id="pause" aria-label="Пауза"><span class="emblem" data-icon="pause" aria-hidden="true"></span></button></div>
+<div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span></div><div id="message" role="status"></div></div>
+<button id="dash" aria-label="Разгон, часто нажимай кнопку или пробел"><span class="emblem" data-icon="speed" aria-hidden="true"></span><span class="desktop">Пробел</span><span class="mobile">Разгон</span></button>
+<div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Часто жми «Разгон»</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
 <div id="shade" hidden><article><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="info"></div><div class="buttons"><button id="again">Заново</button><button id="go">Продолжить</button></div></div></article></div>
 <script>
-const assets=['water.webp','loot.webp','lirian.webp','rock.webp','garden.webp','fauna.webp','extra.webp','gold.webp']
+const assets=['water.webp','can.webp','lirian.webp','rock.webp','garden.webp?v=2','fauna.webp?v=2','extra.webp?v=2','gold.webp?v=2']
 // Side elevation of travelling water waves. Coordinates in metres.
 function swell(m){
  let h=0
@@ -250,7 +273,7 @@ function zone(j){return mod(j*5+floor(rnd(floor(j/6),309)*6),6)}
 let creatures
 function prepareFauna(){
  creatures=document.createElement('canvas');creatures.width=1536;creatures.height=1024
- let g=creatures.getContext('2d',{willReadFrequently:true});g.drawImage(fauna,0,0)
+ let g=creatures.getContext('2d',{willReadFrequently:true});g.drawImage(fauna,0,0,1536,1024)
  let data=g.getImageData(0,0,1536,1024),d=data.data
  for(let i=0;i<d.length;i+=4){
  const low=min(d[i],d[i+1],d[i+2]),sat=max(d[i],d[i+1],d[i+2])-low
@@ -266,7 +289,7 @@ function sprout(id,a,b,w,h,flip,phase,opacity=1){
  const sway=.13*sin(t*1.35+phase)+.045*sin(t*2.7+phase*.6)
  c.transform(1,0,sway,1,0,0)
  }
- c.drawImage(garden,sx,sy,sw,sh,-w*.5,-h,w,h);c.restore()
+ const ratio=garden.width/1254; c.drawImage(garden,sx*ratio,sy*ratio,sw*ratio,sh*ratio,-w*.5,-h,w,h);c.restore()
 }
 function faunaAt(id,a,b,size,face,phase,alpha){
  c.save();c.translate(a,b);c.scale(face,1);c.globalAlpha=alpha
@@ -349,7 +372,7 @@ function diver(ax,ay,above,inhale,u){
  const speed=min(1,hypot(vx,vy)/5)
  effort+=(speed-effort)*(1-Math.exp(-u*6))
  strokePhase+=u*(2.1+effort*(4.4+boost*3.1))
- let pitch=grip?.52:Math.atan2(vy,abs(vx)+1)*.84*clamp((bottom(x)-y-2)/3,0,1)
+ let pitch=grip?.52:Math.atan2(vy,abs(vx)+1)*.84*(y>bottom(x)?1:clamp((bottom(x)-y-2)/3,0,1))
  let target=pitch*(1-above)-above*(.13+inhale*.22)
 
  for(let r=u;r>0;r-=1/90){
@@ -359,11 +382,11 @@ function diver(ax,ay,above,inhale,u){
  }
  if(y===0){angle=target;tiltSpeed=0}
  bodyFlex+=(clamp(-tiltSpeed*.075,-.29,.29)-bodyFlex)*(1-Math.exp(-u*8))
- heading+=clamp(dir-heading,-u*8,u*8)
+ heading=dir
  let side=heading>=0?1:-1
  const jolt=recoil(),swing=jolt?jolt*cos((hitAt-clock)*9):0
  c.save();c.translate(ax+(bite?.dx||0)*S*.92*jolt,ay+S*(.085*sin(strokePhase)*effort+((bite?.dy||0)*.62-.25)*jolt))
- c.scale(side*(.62+.38*abs(heading)),1);c.rotate(angle-.25*swing-.1*jolt)
+ c.scale(side,1);c.rotate(angle-.25*swing-.1*jolt)
  const scale=S*6.9/1200
  c.scale(scale,scale)
  const k=y===0?0:grip?2:1,sy=[0,435,834][k],h=[423,350,399][k],pivot=[277,213,225][k]
@@ -391,7 +414,7 @@ function recoil(){
 let cleaned=0,contact=null,hitAt=Infinity,hitText=''
 function creature(id,a,b,w,facing=1){
  c.save();c.translate(a,b);c.scale(facing,1)
- c.drawImage(extra,id%3*418,floor(id/3)*418,418,418,-w/2,-w/2,w,w)
+ const cell=extra.width/3; c.drawImage(extra,id%3*cell,floor(id/3)*cell,cell,cell,-w/2,-w/2,w,w)
  c.restore()
 }
 function patrol(i){
@@ -439,6 +462,15 @@ function art(n,x,y,w,h,size,cls=''){
  return '<span aria-hidden="true" class="art '+cls+'" style="width:'+size+'cqw;height:'+size*h/w+'cqw;background-image:var(--art'+n+');background-size:'+108600/w+'% auto;background-position:'+x*100/(1086-w)+'% '+y*100/(1448-h)+'%"></span>'
 }
 sheets.forEach((src,n)=>{document.documentElement.style.setProperty('--art'+n,'url("'+src+'")');new Image().src=src})
+const oceanIcons={
+ clock:[0,158,292,116,116],air:[0,605,304,102,102],bag:[0,172,466,106,106],
+ coin:[0,162,811,90,90],trash:[0,135,986,110,110]
+}
+for(const [name,box] of Object.entries(oceanIcons)){
+ const node=document.querySelector('[data-icon="'+name+'"]')
+ node.innerHTML=art(...box,12)
+ node.firstElementChild.style.width=node.firstElementChild.style.height='100%'
+}
 function stop(end=false){
  if(mode==='end')return
  mode=end?'end':'pause';stick=null;keys={}
@@ -451,7 +483,7 @@ function stop(end=false){
  const p=(a,b,w,h,s=15)=>art(0,a,b,w,h,s)
  const time=Math.ceil(clock)
  const loss=row(art(1,143,724,127,97,13),'Потеряно в нырке',bag+' зол.','loss')
- const junk=row(lost?art(1,158,865,119,102,12):art(2,144,875,120,98,12),'Собрано мусора',cleaned)
+ const junk=row(art(...oceanIcons.trash,12),'Собрано мусора',cleaned)
  const depth=row(lost?art(1,166,982,103,103,12):art(2,144,765,110,104,12),'Макс. глубина',floor(deepest)+' м')
  const best=max(-1,...found)
  const trophy=best<0?'':row('<svg style="width:12cqw" viewBox="'+(best%3*512)+' '+(best<3?0:496)+' 512 512"><image width="1536" height="1024" href="'+gold.src+'"/></svg>','Лучшая находка',names[best])
@@ -462,16 +494,15 @@ function stop(end=false){
  <div class="inset">${p(593,299,117,112,13)}<div>Воздух<strong class="cyan">${Math.ceil(air)} с</strong></div></div></div>
  <div class="inset cargo">${p(160,465,132,103,14)}В сумке<strong>${bag} зол.</strong></div>
  <div class="tip">Всплыви, чтобы сохранить добычу</div>
- ${row(p(140,727,143,76),'Веди пальцем или жми стрелки')}
- ${row(p(137,810,143,88),'Жми × или пробел чаще для разгона')}
- ${row(p(137,903,143,86),'Укус отнимает 2–5 с воздуха')}
- ${row(p(137,1000,143,87),'Мусор собирается отдельно')}`:
+ ${row(p(140,727,143,76),matchMedia('(hover:hover) and (pointer:fine)').matches?'Плыви стрелками или WASD':'Веди пальцем, чтобы плыть')}
+ ${row('<span class="art boost-key" aria-hidden="true"></span>',matchMedia('(hover:hover) and (pointer:fine)').matches?'Для разгона часто жми пробел':'Часто нажимай «Разгон»')}
+ ${row(p(137,903,143,86),'Укус отнимает 2–5 с воздуха')}`:
  lost?`${art(1,270,120,540,225,60,'crest')}<h2 id="heading">ПРОВАЛ</h2>
  <div class="sub">Воздух закончился. Лириан спасли!</div>
- <div class="inset total">${art(1,141,579,122,125,13)}Сохранено<strong>${score}</strong></div>${loss+junk+depth}`:
+ <div class="inset total">${art(...oceanIcons.coin,13)}Сохранено<strong>${score}</strong></div>${loss+junk+depth}`:
  `${art(2,212,64,656,240,76,'crest')}<h2 id="heading">Итоги экспедиции</h2>
  <div class="sub">Время вышло</div>
- <div class="inset total">Сохранено${art(2,495,489,118,124,13)}<strong>${score}</strong></div>
+ <div class="inset total">Сохранено${art(...oceanIcons.coin,13)}<strong>${score}</strong></div>
  ${bag?loss:''}${row(art(2,148,658,114,97,12),'Доставлено находок',found.length)+depth+junk+trophy}`
 }
 const $=id=>document.getElementById(id),cv=$('sea'),c=cv.getContext('2d'),[water,loot,hero,rock,garden,fauna,extra,gold]=assets.map(src=>{let i=new Image;i.src=src;return i})
@@ -488,14 +519,14 @@ let W,H,S,D,seed,x,y,vx,vy,dir,angle,t,clock,air,mode,spent,held,points,bag,reco
 function resize(){
  W=innerWidth;H=innerHeight;D=min(devicePixelRatio,2);cv.width=W*D;cv.height=H*D;S=min(W/20,H/32);c.setTransform(D,0,0,D,0,0)
 }
-onresize=resize;resize()
+onresize=()=>{resize();if(mode==="pause"||mode==="end")draw(0)};resize()
 function rnd(i,k=0){
  let a=seed^Math.imul(i,0x9e3779b1)^Math.imul(k,0x85ebca6b)
  a=Math.imul(a^(a>>>16),0x7feb352d);a=Math.imul(a^(a>>>15),0x846ca68b)
  return ((a^(a>>>16))>>>0)/4294967296
 }
 function reset(){
- boost=charge=0;lastTap=Infinity;beds.clear();bite=null;cleaned=0;contact=null;hitAt=Infinity
+ boost=charge=0;lastTap=Infinity;treasureCache.clear();alcoves.clear();beds.clear();bite=null;cleaned=0;contact=null;hitAt=Infinity
  strokePhase=tiltSpeed=bodyFlex=effort=0;heading=1;
  $('shade').classList.remove('lost');$('risk').style.opacity=0;
  seed=crypto.getRandomValues(new Uint32Array(1))[0];large=(rnd(0,77)<.5?-1:1)*(3+floor(rnd(0,78)*6))
@@ -526,18 +557,94 @@ function item(i){
  let a=i*12+(i&&!trench(i)?rnd(i,1)*1.6-.8:0),b=bottom(a)-[1,.9,1.3,1.5,1.85,1,.8,1.1,1.1,1.1][id]
  return {a,b,id,i}
 }
+// The same cross sections drive the rock outline, collisions and return estimate.
+const alcoves=new Map()
+function caves(i){
+ if(!trench(i))return []
+ if(!alcoves.has(i)){
+   const rooms=[],side=rnd(i,812)<.5?-1:1
+   for(let j=0;j<(rnd(i,813)<.65?2:1);j++){
+     const sign=j?-side:side
+     let gap=3
+     while(gap<8&&!trench(i+sign*gap))gap++
+     // Opposing tunnels occupy different depth bands even in narrow ridges.
+     const depth=(sign>0?58:79)+rnd(i,815+j)*2
+     const reach=min(gap*12-11,(sign>0?38:27)+rnd(i,820+j)*(sign>0?5:3))
+     const roll=rnd(i,825+j),id=roll<.28?null:roll<.56?2:roll<.94?3:4
+     const room={i,sign,depth,reach,id,key:i+'c'+j,amp:min(1,(reach-10)/20)*(5.7+rnd(i,843+j)*.8),
+       turn:rnd(i,845+j)<.5?1:-1,phase:rnd(i,848+j)*6}
+     rooms.push(room)
+   }
+   alcoves.set(i,rooms)
+ }
+ return alcoves.get(i)
+}
+function section(r,d){
+ const u=clamp((d-7)/(r.reach-10),0,1)
+ const mid=r.depth+r.turn*r.amp*sin(2*PI*u)*sin(PI*u)**.38
+ const end=max(0,d-r.reach+3)/3
+ const radius=(4.55+.24*sin(d*1.1+r.phase)+.13*sin(3*d)+1.15*clamp((d-r.reach+8)/5,0,1))*Math.sqrt(max(0,1-end*end))
+ return {mid,top:mid-radius,base:mid+radius}
+}
+function tunnelAt(a,b){
+ if(b<46||b>97)return null
+ for(let sign=1;sign>=-1;sign-=2){
+ if(sign>0?b>72:b<67)continue
+ const k=sign>0?floor(a/12):Math.ceil(a/12)
+ for(let n=0;n<4;n++){
+   const i=k-sign*n,d=(a-12*i)*sign
+   if(!trench(i))continue
+   for(const r of caves(i))if(r.sign===sign&&d<=r.reach){
+     const s=section(r,d)
+     if(b>=s.top&&b<=s.base)return r
+   }
+   break
+ }
+ }
+ return null
+}
+function rockAt(a,b){return b>bottom(a)&&!tunnelAt(a,b)}
+function traceTunnel(path,r,X,Y){
+ const start=r.sign>0?'base':'top',back=r.sign>0?'top':'base'
+ const line=(d,edge)=>path.lineTo(X(12*r.i+r.sign*d),Y(section(r,d)[edge]))
+ for(let d=7.6;d<r.reach;d+=.1)line(d,start)
+ line(r.reach,start)
+ for(let d=r.reach-.02;d>=7.6;d-=.1)line(d,back)
+}
+function returnRoute(room){
+ const d=(x-room.i*12)*room.sign
+ let length=0,last=y
+ for(let a=d;a>0;a-=.5){
+   const b=section(room,max(0,a-.5)).mid
+   length+=hypot(min(a,.5)/6,(b-last)/(b>last?4:5))
+   last=b
+ }
+ const delta=section(room,d-2.5).mid-y
+ const arrow=room.sign>0?(delta>1?'↙':delta<-1?'↖':'←'):(delta>1?'↘':delta<-1?'↗':'→')
+ return {time:(length+room.depth/5)/(1+.8*boost),arrow}
+}
+const treasureCache=new Map()
 function finds(i){
+ if(!treasureCache.has(i))treasureCache.set(i,placeFinds(i))
+ return treasureCache.get(i)
+}
+function placeFinds(i){
  const f=item(i),out=[f]
  if(!trench(i))return out
  const add=(id,dx,b)=>out.push({id,a:f.a+dx,b,i:i+'/'+out.length})
  if(f.id===4){add(3,-2.7,f.b+.75);add(3,2.7,f.b+.75);add(2,0,f.b-2.2)}
  for(let j=0;j<3;j++)if(rnd(i,704+j)<.74)add(j===2?1:0,(j%2?1:-1)*1.8,46+j*21+rnd(i,720+j)*5)
+ for(const room of caves(i))if(room.id!==null){
+   out.push({id:room.id,a:f.a+room.sign*(room.reach-3),b:room.depth+3.45,i:room.key,cave:true})
+ }
  if(rnd(i,708)<.25)add(5,0,77+rnd(i,709)*6)
  return out
 }
 function bonusLabel(f){return f.id===5?'+'+f.gain+' с':f.id>=6?'+1':'+'+values[f.id]}
 function valid(a,b){
- if(b>min(bottom(a),bottom(a-1),bottom(a+1))-2.15)return false
+ if(b>47){
+   for(const dx of [-1,0,1])for(const dy of [-1.4,0,2.15])if(rockAt(a+dx,b+dy))return false
+ }else if(b>min(bottom(a),bottom(a-1),bottom(a+1))-2.15)return false
  let h=roof(Math.round(a/12))
  return !h||((a-h.x)/(h.r+1))**2+((b-h.y)/2.6)**2>1
 }
@@ -587,8 +694,8 @@ function step(dt){
  deepest=max(y,deepest)
  if(y>0){
  air=max(0,air-dt);checkBite()
- for(const f of finds(Math.round(x/12))){
-   if(spent.has(f.i)||air<=0||hypot(f.a-x,f.b-y)>(typeof f.i==='string'&&f.id===3?4.7:3.35)||!visible(f))continue
+ for(let i=Math.round(x/12)-4;i<=Math.round(x/12)+4;i++)for(const f of finds(i)){
+   if(spent.has(f.i)||air<=0||hypot(f.a-x,f.b-y)>(!f.cave&&typeof f.i==='string'&&f.id===3?4.7:3.35)||!visible(f))continue
    spent.add(f.i)
    if(f.id===5){
      f.gain=min(5,30-air);air+=f.gain;f.gain=Math.round(f.gain);say('Воздух +'+f.gain+' с',1.2)
@@ -614,14 +721,15 @@ function step(dt){
 function visible(f){
  for(let j=1;j<=16;j++){
  let a=x+(f.a-x)*j/16,b=y+(f.b-y)*j/16,h=roof(Math.round(a/12))
- if(b>bottom(a)||h&&((a-h.x)/h.r)**2+((b-h.y)/1.6)**2<1)return false
+ if(rockAt(a,b)||h&&((a-h.x)/h.r)**2+((b-h.y)/1.6)**2<1)return false
  }
  return true
 }
 function hud(){
  let m=Math.ceil(clock),h=roof(Math.round(x/12)),under=h&&abs(x-h.x)<h.r+1&&y>h.y
  $('dash').style.setProperty('--charge',boost*100+'%')
- let slack=min(clock,air)-y/(5+4*boost)-(under?1.5:0)
+ const room=y>bottom(x)&&tunnelAt(x,y),route=room&&returnRoute(room)
+ let slack=min(clock,air)-(route?route.time:y/(5+4*boost)+(under?1.5:0))
  let danger=y>0&&air<8&&mode==='play'
  let phase=mod(t,1.05),beat=Math.exp(-((phase-.16)**2)/.008)+.68*Math.exp(-((phase-.43)**2)/.011)
  const warning=danger?(reduced.matches?.62:.35+.2*(1-air/8)+beat*.43):0
@@ -633,15 +741,15 @@ function hud(){
  $('air').textContent=Math.ceil(air)+' с';$('depth').textContent=floor(y)+' м'
  $('score').textContent=points;$('bag').textContent='+'+bag
  $('fill').style.transform='scaleX('+air/30+')'
- $('fill').style.backgroundColor=slack<5?'red':''
- $('fill').style.filter=slack<5?'hue-rotate(180deg)':''
- $('message').textContent=mode==='end'?'':y>0&&(slack<5||air<8)?(under?(x<h.x?'← К выходу':'К выходу →'):'↑ Всплывай!'):flash>0?notice:refill>0?'Набираем воздух':''
+ const alert=y>0&&(slack<5||air<8)
+ $('hud').classList.toggle('urgent',alert)
+ const escape=route?route.arrow+' К выходу':''
+ $('message').textContent=mode==='end'?'':y>0&&(slack<5||air<8)?escape||(under?(x<h.x?'← К выходу':'К выходу →'):'↑ Всплывай!'):flash>0?notice:refill>0?'Набираем воздух':''
 }
 function icon(id,a,b,w){
- if(id<6)return c.drawImage(gold,id%3*512,id<3?0:496,512,id<3?491:528,a-w/2,b-w/2,w,w)
+ const k=gold.width/1536; if(id<6)return c.drawImage(gold,id%3*512*k,id<3?0:496*k,512*k,(id<3?491:528)*k,a-w/2,b-w/2,w,w)
  if(id>6)return creature(id-1,a,b,w)
- let col=id%3,row=floor(id/3)
- c.drawImage(loot,[45,427,826][col],[43,416,813][row],380,380,a-w/2,b-w/2,w,w)
+ c.drawImage(loot,a-w/2,b-w/2,w,w)
 }
 function circle(a,b,r,color){c.beginPath();c.arc(a,b,r,0,PI*2);c.fillStyle=color;c.fill()}
 function gradient(a,b,colors){
@@ -661,7 +769,7 @@ function draw(dt){
  if(b<top+25)continue
  c.save();c.translate(a,b);c.scale((j%2?1:-1)*S/19,S/19);c.fillStyle='#06456d70';c.beginPath();c.ellipse(0,0,8,2.7,0,0,PI*2);c.moveTo(-6,0);c.lineTo(-12,-3);c.lineTo(-12,3);c.fill();c.restore()
  }
- let L=floor(x-W/2/S)-3,R=x+W/2/S+3
+ let L=floor(x-W/2/S)-48,R=x+W/2/S+48
  for(let i=floor(L/12)-1;i<=R/12+1;i++)if(trench(i)){
    const a=X(i*12)
    for(let j=0;j<14;j++){
@@ -679,6 +787,17 @@ function draw(dt){
      c.strokeText(msg,a,Y(9));c.fillText(msg,a,Y(9));c.restore()
    }
  }
+ if(cam>12)for(let i=floor(L/12);i<=R/12;i++)for(const r of caves(i)){
+   for(let j=0;j<3;j++){
+     const d=[8,7+(r.reach-10)*(r.turn>0?.25:.75),r.reach-4][j]
+     const a=X(i*12+r.sign*d),s=section(r,d),b=Y(s.base)
+     if(a<-9*S||a>W+9*S)continue
+     const g=c.createRadialGradient(a,b,0,a,b,9*S)
+     g.addColorStop(0,j===1?'#24569e99':'#117e9388');g.addColorStop(1,'#12628400')
+     circle(a,b,9*S,g)
+     if(j===1)sprout(10,a,b+.44*S,2.1*S,2.2*S,r.sign,i)
+   }
+ }
  reef(L,R,X,Y,false)
  reef(L,R,X,Y,true)
  for(let j=floor(L/12)-1;j<=R/12+1;j++){
@@ -691,8 +810,16 @@ function draw(dt){
    sprout([3,5,7,8,11][floor(rnd(k,805)*5)],X(h.x+n*1.52),Y(root),w*S,w*S,rnd(k,803)>.5?1:-1,k)
   }
  }
- let path=new Path2D;path.moveTo(X(L),H+400)
- for(let a=L;a<=R;a+=.1)path.lineTo(X(a),Y(bottom(a)))
+ let tracing=null,path=new Path2D;path.moveTo(X(L),H+400)
+ for(let a=L;a<=R;){
+   const b=bottom(a)
+   const room=b>=47&&b<=95&&abs(a-12*Math.round(a/12))>3?tunnelAt(a,b):null
+   if(room){
+     if(tracing!==room)traceTunnel(path,room,X,Y)
+   }else path.lineTo(X(a),Y(b))
+   tracing=room
+   a+=b>46&&b<106?.007:.08
+ }
  path.lineTo(X(R),H+400);path.closePath()
  for(let j=floor(L/12)-1;j<=R/12+1;j++){
  let h=roof(j);if(!h)continue
@@ -717,7 +844,7 @@ function draw(dt){
 
  for(let i=floor(L/12);i<=R/12+1;i++){
  for(const f of finds(i)){if(spent.has(f.i))continue
- let a=X(f.a),b=Y(f.b),w=(f.id===3&&typeof f.i==='string'?2.15:[2.3,2.65,2.9,3.2,3.95,3,2.2,2.7,2.5,2.6][f.id])*S
+ let a=X(f.a),b=Y(f.b),w=(!f.cave&&f.id===3&&typeof f.i==='string'?2.15:[2.3,2.65,2.9,3.2,3.95,3,2.2,2.7,2.5,2.6][f.id])*S
  if(f.id<5){
  let g=c.createRadialGradient(a,b,0,a,b,w);g.addColorStop(0,'#ffec8dc9');g.addColorStop(1,'#ffce5000');circle(a,b,w,g)
  c.fillStyle='#fff4ae';c.font='bold '+(12+4*sin(t*4+i))+'px serif';c.fillText('✦',a+w*.27,b-w*.3)
@@ -744,6 +871,7 @@ function draw(dt){
  hud()
 }
 function run(ms){
+ if(mode==="pause"||mode==="end"){now=ms;requestAnimationFrame(run);return}
  let dt=max(0,(ms-now)/1000);now=ms
  if(dt>2&&mode==='play')stop()
  for(let r=dt;r>0&&mode==='play';r-=1/60)step(min(r,1/60))
