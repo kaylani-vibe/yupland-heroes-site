@@ -1043,30 +1043,14 @@ cv.onpointerdown=e=>{
  }else if(!$('zones').hidden)play()
  if(stick)return
  cv.setPointerCapture(e.pointerId)
- stick={touch:e.pointerType!=='mouse',id:e.pointerId,x:e.clientX,y:e.clientY,peak:e.clientY,vertical:0,a:0,b:0}
+ stick={touch:e.pointerType!=='mouse',id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0}
 }
 cv.onpointermove=e=>{if(stick?.id!==e.pointerId)return;
- // Keep the stick within reach and let a deliberate reverse sweep start at the turn.
- let a=e.clientX-stick.x,b=e.clientY-stick.y,r=hypot(a,b)
+ // The base stays at pointerdown. Only the thumb travels inside the ring.
+ const a=e.clientX-stick.x,b=e.clientY-stick.y,r=hypot(a,b)
  if(r>5)play()
- const sign=stick.vertical
- if(sign&&sign*(stick.peak-e.clientY)>=12){
-   stick.y=stick.peak
-   b=e.clientY-stick.y
-   stick.vertical=0
-   r=hypot(a,b)
- }
- if(abs(b)>10&&abs(b)>.5*abs(a)){
-   const next=Math.sign(b)
-   if(stick.vertical!==next||next*(e.clientY-stick.peak)>0)stick.peak=e.clientY
-   stick.vertical=next
- }else if(abs(a)>abs(b)*2)stick.vertical=0
- const radius=stick.touch?28:36
- if(r>radius){
-   a*=radius/r;b*=radius/r;r=radius
-   stick.x=e.clientX-a;stick.y=e.clientY-b
- }
- stick.a=a/radius;stick.b=b/radius
+ const scale=max(r,stick.touch?28:36)
+ stick.a=a/scale;stick.b=b/scale
 }
 cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null}
 function step(dt){
