@@ -642,6 +642,14 @@ function shorePath(path){
    index++;len=0;points.length=0;points.push([a,b])
  }
  return {ledges,lining,moveTo(a,b){island=true;path.moveTo(a,b);begin(a/S,b/S)},lineTo(a,b){
+   // Recess the backing below overlapping shelf faces, keeping gameplay coordinates intact.
+   const ax=a,by=b
+   if(!island&&coastalSlope(a/S,b/S)){
+     const x=a/S,grade=(bottom(x+.12)-bottom(x-.12))/.24
+     const inset=(.24+.63*clamp((abs(x-12*Math.round(x/12))-2.3)*2,0,1))*S/hypot(1,grade)
+     a-=inset*grade
+     b+=inset
+   }
    // Weathering follows depth, independent of the camera or tile origin.
    if(!island&&lastX!=null){
      const dx=a-lastX,dy=b-lastY,n=Math.ceil(abs(dy)/(.23*S))
@@ -655,7 +663,7 @@ function shorePath(path){
        }
      }else path.lineTo(a,b)
    }else path.lineTo(a,b)
-   lastX=a;lastY=b;add(a,b)
+   lastX=a;lastY=b;add(ax,by)
  },closePath(){path.closePath()}}
 }
 function coastalSlope(a,b){
@@ -740,6 +748,9 @@ function drawLips(c,X,Y,W,H,S,center){
      const a=X(f.a),b=Y(f.cave?f.b+[0,0,1.14,1.36,1.63][f.id]:bottom(f.a))
      if(a<-5*S||a>W+5*S||b<-3*S||b>H+S)continue
      const n=f.cave?1:floor(rnd(i,786)*3),width=(f.cave?4.7:trench(i)?9:5.8)*S
+     if(!f.cave&&!trench(i)){
+       c.drawImage(shelf,n*724*k,545*k,723*k,178*k,a-width*.48,b+.26*S,width*.96,2.38*S)
+     }
      c.drawImage(shelf,n*724*k,0,723*k,180*k,a-width*.5,b-.49*S,width,1.85*S)
    }
  }
