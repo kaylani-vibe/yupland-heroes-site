@@ -41,6 +41,15 @@ i{height:25px;width:1px;background:#416982}
 @media(max-width:365px){.stat{gap:1px}.stat .emblem{width:17px}#pause{width:36px}}
 @media(max-width:338px){.stat .emblem{display:none}}
 #risk{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#ff000036,#f7000080 64%,#ba0000e6);opacity:0;z-index:3}
+
+#zones{position:fixed;inset:0;z-index:7;color:#fff;text-align:center;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:linear-gradient(to bottom,#00122224 12%,#001527a8 42%,#001527b0 62%,#00152776),linear-gradient(to right,#98600943 50%,#007fa248 50%);text-shadow:0 2px 4px #001627;touch-action:none;-webkit-touch-callout:none}
+#zones>*{pointer-events:none}
+#zones:before{content:'';position:absolute;left:50%;top:32%;bottom:22%;border-left:2px dashed #e1faff91;mask-image:linear-gradient(transparent,#000 17% 83%,transparent)}
+.zone{display:grid;justify-items:center;gap:7px;line-height:1.28;font-size:clamp(13px,3.8vw,16px);font-weight:500}
+.zone strong{font-size:clamp(18px,5vw,24px);color:var(--ink);font-weight:800}
+.zone svg{width:clamp(52px,15vw,76px);color:var(--ink);filter:drop-shadow(0 2px 3px #00192ecc);margin-bottom:3px}
+#zones footer{position:absolute;width:100%;bottom:max(9%,env(safe-area-inset-bottom));font-size:clamp(13px,3.6vw,16px);color:#eafaff}
+@media(max-height:500px){.zone{gap:3px;margin-top:8vh;font-size:13px}.zone svg{width:43px}.zone strong{font-size:18px}#zones footer{bottom:4%}}
 #shade{position:fixed;inset:0;display:grid;place-items:center;background:#00162866;z-index:6;overflow:auto;touch-action:pan-y}
 body:has(#shade:not([hidden])) :is(#hud,#message,#risk,#hint){visibility:hidden}
 #shade.lost{background:radial-gradient(ellipse,#0c131d55,#450615aa 75%,#770812ed)}
@@ -112,6 +121,10 @@ body:has(#shade:not([hidden])) #dash,.desktop{display:none}
 #seaMute svg{width:20px;filter:drop-shadow(0 1px 1px #0008)}
 @media(max-width:365px){#meter{gap:5px}}
 </style>
+<div id="zones" hidden>
+<div class="zone" style="--ink:#ffda69"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="29" opacity=".45" stroke-width="2"/><path d="M19 21l11 11-11 11m16-22 11 11-11 11"/></svg><strong>Разгон</strong><span>Часто тапай<br>слева</span></div>
+<div class="zone" style="--ink:#97f4ff"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="29" opacity=".45" stroke-width="2"/><path d="M32 12v40M12 32h40M25 19l7-7 7 7M25 45l7 7 7-7M19 25l-7 7 7 7M45 25l7 7-7 7"/></svg><strong>Движение</strong><span>Веди пальцем<br>справа</span></div>
+<footer>Коснись экрана, чтобы начать</footer></div>
 <div id="risk"></div><canvas id="sea"></canvas>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <clipPath id="rim-trash" clipPathUnits="objectBoundingBox"><path d="M.32 .38L.36 .365L.625 .23C.62 .14 .77 .14 .898 .24Q1 .32 .97 .394L.957 .41Q1 .54 .92 .60L.625 .76C.39 .975 .06 .49 .32 .38Z"/></clipPath>
@@ -128,7 +141,7 @@ body:has(#shade:not([hidden])) #dash,.desktop{display:none}
 </div><i></i><button id="pause" aria-label="Пауза"><span class="emblem" data-icon="pause" aria-hidden="true"></span></button></div>
 <div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span><button id="seaMute" aria-label="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><g stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="M16 9l6 6m0-6-6 6"/></g></svg></button></div><div id="pace" class="case" hidden>Разгон<div id="paceTrack"><div id="paceFill"></div></div><b id="factor">×1,00</b></div><div id="message" role="status"></div></div>
 <button id="dash" aria-label="Разгон, часто нажимай кнопку или пробел"><span class="emblem" data-icon="speed" aria-hidden="true"></span><span class="desktop">Пробел</span><span class="mobile">Разгон</span></button>
-<div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Для разгона тапай другими пальцами<br>в любом месте поля</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
+<div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Слева тапай для разгона</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
 <div id="shade" hidden><article><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="info"></div><div class="buttons"><button id="again">Заново</button><button id="go">Продолжить</button></div></div></article></div>
 <script>
 const assets=['water.webp?v=reef4','can.webp?v=reef4','rig.webp?v=reef4','rock.webp?v=reef4','garden.webp?v=reef4','fauna.webp?v=reef4','extra.webp?v=reef4','gold.webp?v=reef4','strata.webp?v=reef4',]
@@ -603,8 +616,8 @@ function showOceanPanel(end=false){
  <div class="inset">${p(593,299,117,112,13)}<div>Воздух<strong class="cyan">${Math.ceil(air)} с</strong></div></div></div>
  <div class="inset cargo">${p(160,465,132,103,14)}В сумке<strong>${bag} зол.</strong></div>
  <div class="tip">Всплыви, чтобы сохранить добычу</div>
- ${row(p(140,727,143,76),matchMedia('(hover:hover) and (pointer:fine)').matches?'Плыви стрелками или WASD':'Веди пальцем, чтобы плыть')}
- ${row('<span class="art boost-key" aria-hidden="true"></span>',matchMedia('(hover:hover) and (pointer:fine)').matches?'Для разгона часто жми пробел':'Разгон — тапай другими пальцами')}
+ ${row(p(140,727,143,76),matchMedia('(hover:hover) and (pointer:fine)').matches?'Плыви стрелками или WASD':'Справа веди пальцем')}
+ ${row('<span class="art boost-key" aria-hidden="true"></span>',matchMedia('(hover:hover) and (pointer:fine)').matches?'Для разгона часто жми пробел':'Слева тапай для разгона')}
  ${row(p(137,903,143,86),'Укус отнимает 2–5 с воздуха')}`:
  lost?`${art(1,270,120,540,225,60,'crest')}<h2 id="heading">ПРОВАЛ</h2>
  <div class="sub">Воздух закончился. Лириан спасли!</div>
@@ -844,7 +857,7 @@ function reset(){
  large=origin+large
  if(trench(large))large+=Math.sign(large-origin)
  y=vx=vy=t=cam=points=bag=breathStart=refill=angle=flash=grip=deepest=0;air=30;dir=1;mode='ready';spent=new Set;held=[];found=[];trail=[];keys={};stick=null
- $('shade').hidden=true;$('hint').hidden=false;now=performance.now()
+ $('shade').hidden=true;$('hint').hidden=touchInput;$('zones').hidden=!touchInput;now=performance.now()
 }
 function trench(i){
  return abs(i)>=3&&mod(abs(i)-3,5)===floor(rnd(Math.sign(i)*(1+floor((abs(i)-3)/5)),701)*3)
@@ -982,12 +995,18 @@ function valid(a,b){
  return !islandHit(h,a,b,1)
 }
 function say(s,n=1.6){notice=s;flash=n}
+$('zones').onpointerdown=e=>{
+ if(mode!=='ready')return
+ // Forward the initial press to the field, including a held steering finger.
+ cv.onpointerdown(e)
+}
 $('pause').onclick=()=>showOceanPanel()
 $('again').onclick=reset
 $('go').onclick=()=>{if(mode==='end')reset();else{mode=clock===120?'ready':'play';$('shade').hidden=true;now=performance.now();seaAudio.unlock()}}
-function play(){if(mode==='ready'){seaAudio.unlock();mode='play';$('hint').hidden=true;now=performance.now()}}
+function play(){if(mode==='ready'){seaAudio.unlock();mode='play';$('zones').hidden=true;$('hint').hidden=true;now=performance.now()}}
 onkeydown=e=>{
  if(['Space','KeyX'].includes(e.code)&&mode==='play'){e.preventDefault();if(!e.repeat)accelerate();return}
+ if(e.code==='Escape'&&!$('zones').hidden)return
  if(e.code==='Escape'){if(mode==='pause')$('go').click();else if(mode!=='end')showOceanPanel();return}
  if(!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code))return
  e.preventDefault();play();keys[e.code]=1
@@ -1010,18 +1029,19 @@ function holdWaterGesture(e){
  if(e.cancelable&&$('shade').hidden)e.preventDefault()
 }
 for(const type of ['touchstart','touchmove']){
+ $('zones').addEventListener(type,holdWaterGesture,{passive:false})
  cv.addEventListener(type,holdWaterGesture,{passive:false})
  $('dash').addEventListener(type,holdWaterGesture,{passive:false})
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault())
 cv.onpointerdown=e=>{
  if(mode!=='ready'&&mode!=='play')return
- if(stick){
-   if(e.pointerType==='touch'&&stick.touch&&stick.id!==e.pointerId){
-     play();accelerate()
-   }
-   return
- }
+ // Bind the gesture once. Only a fresh contact on the right can own the stick.
+ if(e.pointerType==='touch'||e.pointerType==='pen'){
+   play()
+   if(e.clientX<W/2){accelerate();return}
+ }else if(!$('zones').hidden)play()
+ if(stick)return
  cv.setPointerCapture(e.pointerId)
  stick={touch:e.pointerType!=='mouse',id:e.pointerId,x:e.clientX,y:e.clientY,peak:e.clientY,vertical:0,a:0,b:0}
 }
