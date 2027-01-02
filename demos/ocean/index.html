@@ -31,6 +31,12 @@ i{height:25px;width:1px;background:#416982}
 #hint strong{font-weight:750;color:#cceffa;margin-bottom:3px}
 #message{margin:-1px auto 0;border-radius:0 0 18px 18px;border-top:0;max-width:90%}
 .urgent #message{background:#491d2bef;border-color:#873b42;color:#ffefe2;font-weight:750}
+#pace{margin:4px auto 0;width:min(78%,272px);height:26px;padding:0 12px;gap:8px;color:#ffe8a6;font-size:12px}
+#paceTrack{flex:1;background:#041e2f;box-shadow:0 0 0 1px #416982;height:7px;border-radius:6px;overflow:hidden}
+#paceFill{height:100%;background:linear-gradient(#ffeb8c,#f6a125);transform:scaleX(0);transform-origin:left}
+#factor{min-width:42px;text-align:right;color:#fff4d3}
+#pace.pulse #paceFill{background:#ffef95}
+#pace.pulse #factor{color:#ffdc57}
 #message:empty,[hidden]{display:none!important}
 @media(max-width:365px){.stat{gap:1px}.stat .emblem{width:17px}#pause{width:36px}}
 @media(max-width:338px){.stat .emblem{display:none}}
@@ -120,9 +126,9 @@ body:has(#shade:not([hidden])) #dash,.desktop{display:none}
 <div class="stat"><span class="emblem" data-icon="bag" aria-hidden="true"></span><div><small>В сумке</small><b id="bag">+0</b></div></div><i></i>
 <div class="stat"><span class="emblem" data-icon="trash" aria-hidden="true"></span><div><small>Мусор</small><b id="junk" aria-live="polite">0</b></div></div>
 </div><i></i><button id="pause" aria-label="Пауза"><span class="emblem" data-icon="pause" aria-hidden="true"></span></button></div>
-<div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span><button id="seaMute" aria-label="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><g stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="M16 9l6 6m0-6-6 6"/></g></svg></button></div><div id="message" role="status"></div></div>
+<div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span><button id="seaMute" aria-label="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><g stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="M16 9l6 6m0-6-6 6"/></g></svg></button></div><div id="pace" class="case" hidden>Разгон<div id="paceTrack"><div id="paceFill"></div></div><b id="factor">×1,00</b></div><div id="message" role="status"></div></div>
 <button id="dash" aria-label="Разгон, часто нажимай кнопку или пробел"><span class="emblem" data-icon="speed" aria-hidden="true"></span><span class="desktop">Пробел</span><span class="mobile">Разгон</span></button>
-<div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Для разгона тяни дальше<br>или часто тапай вторым пальцем</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
+<div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Для разгона тапай другими пальцами<br>в любом месте поля</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
 <div id="shade" hidden><article><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="info"></div><div class="buttons"><button id="again">Заново</button><button id="go">Продолжить</button></div></div></article></div>
 <script>
 const assets=['water.webp?v=reef4','can.webp?v=reef4','rig.webp?v=reef4','rock.webp?v=reef4','garden.webp?v=reef4','fauna.webp?v=reef4','extra.webp?v=reef4','gold.webp?v=reef4','strata.webp?v=reef4',]
@@ -598,7 +604,7 @@ function showOceanPanel(end=false){
  <div class="inset cargo">${p(160,465,132,103,14)}В сумке<strong>${bag} зол.</strong></div>
  <div class="tip">Всплыви, чтобы сохранить добычу</div>
  ${row(p(140,727,143,76),matchMedia('(hover:hover) and (pointer:fine)').matches?'Плыви стрелками или WASD':'Веди пальцем, чтобы плыть')}
- ${row('<span class="art boost-key" aria-hidden="true"></span>',matchMedia('(hover:hover) and (pointer:fine)').matches?'Для разгона часто жми пробел':'Тяни дальше или тапай вторым пальцем')}
+ ${row('<span class="art boost-key" aria-hidden="true"></span>',matchMedia('(hover:hover) and (pointer:fine)').matches?'Для разгона часто жми пробел':'Разгон — тапай другими пальцами')}
  ${row(p(137,903,143,86),'Укус отнимает 2–5 с воздуха')}`:
  lost?`${art(1,270,120,540,225,60,'crest')}<h2 id="heading">ПРОВАЛ</h2>
  <div class="sub">Воздух закончился. Лириан спасли!</div>
@@ -795,8 +801,11 @@ const values=[1,5,15,40,100,0,0,0,0,0],names=['Монета','Кучка мон�
 const speedGain=.9,taps=[]
 let charge=0,boost=0,lastTap=Infinity
 function accelerate(){
- if(mode!=='play'||lastTap-clock<.065)return
- seaAudio.boostSound();lastTap=clock;taps.push(clock)
+ if(mode!=='play')return
+ // Only the sound is rate limited. Simultaneous fingers each add one impulse.
+ if(lastTap-clock>=.065)seaAudio.boostSound()
+ lastTap=clock
+ taps.push(clock)
 }
 $('dash').onpointerdown=e=>{e.preventDefault();accelerate()}
 $('dash').oncontextmenu=e=>e.preventDefault()
@@ -1005,7 +1014,17 @@ for(const type of ['touchstart','touchmove']){
  $('dash').addEventListener(type,holdWaterGesture,{passive:false})
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault())
-cv.onpointerdown=e=>{if(stick){if(e.pointerType==='touch'&&stick.touch&&stick.id!==e.pointerId)accelerate();return}cv.setPointerCapture(e.pointerId);stick={touch:e.pointerType!=='mouse',pull:0,id:e.pointerId,x:e.clientX,y:e.clientY,peak:e.clientY,vertical:0,a:0,b:0}}
+cv.onpointerdown=e=>{
+ if(mode!=='ready'&&mode!=='play')return
+ if(stick){
+   if(e.pointerType==='touch'&&stick.touch&&stick.id!==e.pointerId){
+     play();accelerate()
+   }
+   return
+ }
+ cv.setPointerCapture(e.pointerId)
+ stick={touch:e.pointerType!=='mouse',id:e.pointerId,x:e.clientX,y:e.clientY,peak:e.clientY,vertical:0,a:0,b:0}
+}
 cv.onpointermove=e=>{if(stick?.id!==e.pointerId)return;
  // Keep the stick within reach and let a deliberate reverse sweep start at the turn.
  let a=e.clientX-stick.x,b=e.clientY-stick.y,r=hypot(a,b)
@@ -1022,14 +1041,13 @@ cv.onpointermove=e=>{if(stick?.id!==e.pointerId)return;
    if(stick.vertical!==next||next*(e.clientY-stick.peak)>0)stick.peak=e.clientY
    stick.vertical=next
  }else if(abs(a)>abs(b)*2)stick.vertical=0
- if(r>86){
-   a*=86/r;b*=86/r;r=86
+ const radius=stick.touch?28:36
+ if(r>radius){
+   a*=radius/r;b*=radius/r;r=radius
    stick.x=e.clientX-a;stick.y=e.clientY-b
  }
- const pull=stick.touch?clamp((r-44)/42,0,1):0
- if(pull>0&&!stick.pull)seaAudio.boostSound()
- stick.pull=pull
- stick.a=a/max(36,r);stick.b=b/max(36,r)}
+ stick.a=a/radius;stick.b=b/radius
+}
 cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null}
 function step(dt){
  if(mode!=='play')return
@@ -1040,7 +1058,7 @@ function step(dt){
  while(taps.length&&taps[0]-clock>=1)taps.shift()
  charge=0
  for(const stamp of taps)charge+=clamp((1-(stamp-clock))/.35,0,1)/5.5
- const targetBoost=max(stick?.pull||0,min(1,charge))
+ const targetBoost=min(1,charge)
  boost+=(targetBoost-boost)*(1-Math.exp(-(targetBoost>boost?5:7)*dt))
  const mult=1+speedGain*boost
  let n=max(1,hypot(a,b))
@@ -1108,7 +1126,16 @@ function visible(f){
 function hudText(id,value){const el=$(id);if(el.textContent!==String(value))el.textContent=value}
 function hud(){
  let m=Math.ceil(clock),h=roof(Math.round(x/12)),under=h&&abs(x-h.x)<h.r+1&&y>h.y
- $('dash').style.setProperty('--charge',boost*100+'%')
+ const level=Math.round(boost*100)
+ if(touchInput){
+   $('pace').hidden=mode!=='play'
+   hudText('factor','×'+(1+speedGain*boost).toFixed(2).replace('.',','))
+   $('paceFill').style.transform='scaleX('+level/100+')'
+   $('pace').classList.toggle('pulse',lastTap-clock<.09)
+ }else{
+   $('pace').hidden=true
+   $('dash').style.setProperty('--charge',level+'%')
+ }
  const room=y>bottom(x)&&tunnelAt(x,y),route=room&&returnRoute(room)
  let slack=min(clock,air)-(route?route.time:y/(5*(1+speedGain*boost))+(under?1.5:0))
  let danger=y>0&&air<8&&mode==='play'
@@ -1248,9 +1275,7 @@ function draw(dt){
  let q=mod(t*.62+j*.11,1),b=ay-q*100
  if(b>top){circle(ax-dir*q*30+sin(j+t*4)*6,b,2+q*3,'#c7ffff44');c.strokeStyle='#e2ffffaa';c.lineWidth=1;c.stroke()}
  }
- if(stick){let {x:a,y:b,a:p,b:q}=stick;c.save();c.globalAlpha=.35+.55*clamp((hypot(a-ax,b-ay)-S*3)/80,0,1);circle(a,b,42,'#062e4955');c.strokeStyle='#ffeeac';c.lineWidth=2;c.stroke();const reach=32+max(boost,stick.pull)*22
- if(boost>.01){c.beginPath();c.arc(a,b,42,-PI/2,2*PI*boost-PI/2);c.strokeStyle='#ffbf33';c.lineWidth=4;c.stroke()}
- circle(a+p*reach,b+q*reach,13,'#ffcf68');c.restore()}
+ if(stick){let {x:a,y:b,a:p,b:q}=stick;c.save();c.globalAlpha=.35+.55*clamp((hypot(a-ax,b-ay)-S*3)/80,0,1);circle(a,b,42,'#062e4955');c.strokeStyle='#ffeeac';c.lineWidth=2;c.stroke();const reach=stick.touch?28:32;circle(a+p*reach,b+q*reach,13,'#ffcf68');c.restore()}
  diver(ax,ay,above,inhale,u)
  wake(top)
  if(hitAt-clock<1.4){
