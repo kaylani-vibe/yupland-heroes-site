@@ -97,6 +97,11 @@ body:has(#shade:not([hidden])) #dash,.desktop{display:none}
 @media(hover:hover) and (pointer:fine){.desktop{display:inline}.mobile{display:none}#hint{left:50%;right:auto;transform:translateX(-50%);bottom:4%}}
 @media(max-height:500px){#stats,#pause{height:36px}#meter{margin-top:3px;height:26px}#hint{bottom:2%;padding:4px;font-size:12px}#dash{left:2%}}
 @media(max-width:720px) and (hover:hover){#hint{left:auto;right:3%;transform:none}}
+#seaMute{pointer-events:auto;display:grid;place-items:center;width:44px;height:40px;margin:0 -12px 0 -7px;padding:0;cursor:pointer;background:none;border:0;color:#ffda77}
+#seaMute[aria-pressed=true] .waves,#seaMute[aria-pressed=false] .cross{display:none}
+#seaMute[aria-pressed=true]{color:#a7c7d7}
+#seaMute svg{width:20px;filter:drop-shadow(0 1px 1px #0008)}
+@media(max-width:365px){#meter{gap:5px}}
 </style>
 <div id="risk"></div><canvas id="sea"></canvas>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -112,7 +117,7 @@ body:has(#shade:not([hidden])) #dash,.desktop{display:none}
 <div class="stat"><span class="emblem" data-icon="bag" aria-hidden="true"></span><div><small>В сумке</small><b id="bag">+0</b></div></div><i></i>
 <div class="stat"><span class="emblem" data-icon="trash" aria-hidden="true"></span><div><small>Мусор</small><b id="junk" aria-live="polite">0</b></div></div>
 </div><i></i><button id="pause" aria-label="Пауза"><span class="emblem" data-icon="pause" aria-hidden="true"></span></button></div>
-<div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span></div><div id="message" role="status"></div></div>
+<div class="case" id="meter"><span class="emblem" data-icon="air" aria-hidden="true"></span>Воздух<div id="track"><div id="fill"></div></div><span id="air">30 с</span><i style="height:16px"></i><span id="depth">0 м</span><button id="seaMute" aria-label="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><g stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="M16 9l6 6m0-6-6 6"/></g></svg></button></div><div id="message" role="status"></div></div>
 <button id="dash" aria-label="Разгон, часто нажимай кнопку или пробел"><span class="emblem" data-icon="speed" aria-hidden="true"></span><span class="desktop">Пробел</span><span class="mobile">Разгон</span></button>
 <div id="hint"><strong class="mobile">Веди пальцем, чтобы плыть</strong><strong class="desktop">Плыви стрелками или WASD</strong><br><span class="mobile">Часто жми «Разгон»</span><span class="desktop">Для разгона часто жми пробел</span><br>Всплыви с золотом</div>
 <div id="shade" hidden><article><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="info"></div><div class="buttons"><button id="again">Заново</button><button id="go">Продолжить</button></div></div></article></div>
@@ -431,6 +436,7 @@ function checkBite(){
  if(contact===f.i)return
  contact=f.i
  if(hitAt-clock<1.8)return
+ seaAudio.damage(f.id)
  const loss=[5,2,3][f.id]
  air=max(0,air-loss);hitAt=clock
  const dx=x-f.a,dy=y-f.b,d=hypot(dx,dy)
@@ -476,6 +482,7 @@ function showOceanPanel(end=false){
  if(mode==='end')return
  mode=end?'end':'pause';stick=null;keys={}
  const lost=end&&air<=0,shade=$('shade'),panel=$('panel')
+ if(end)seaAudio.finish(lost);else seaAudio.silence()
  shade.hidden=false;shade.classList.toggle('lost',lost)
  panel.className='panel'+(end?' result':'')
  $('again').hidden=end
@@ -512,7 +519,7 @@ const values=[1,5,15,40,100,0,0,0,0,0],names=['Монета','Кучка мон�
 let charge=0,boost=0,lastTap=Infinity
 function accelerate(){
  if(mode!=='play'||lastTap-clock<.09)return
- lastTap=clock;charge=min(1,charge+.28)
+ seaAudio.boostSound();lastTap=clock;charge=min(1,charge+.28)
 }
 $('dash').onpointerdown=e=>{e.preventDefault();accelerate()}
 $('dash').oncontextmenu=e=>e.preventDefault()
@@ -527,6 +534,7 @@ function rnd(i,k=0){
  return ((a^(a>>>16))>>>0)/4294967296
 }
 function reset(){
+ seaAudio.silence(true)
  boost=charge=0;lastTap=Infinity;treasureCache.clear();alcoves.clear();beds.clear();bite=null;cleaned=0;contact=null;hitAt=Infinity
  strokePhase=tiltSpeed=bodyFlex=effort=0;heading=1;
  $('shade').classList.remove('lost');$('risk').style.opacity=0;
@@ -652,8 +660,8 @@ function valid(a,b){
 function say(s,n=1.6){notice=s;flash=n}
 $('pause').onclick=()=>showOceanPanel()
 $('again').onclick=reset
-$('go').onclick=()=>{if(mode==='end')reset();else{mode=clock===120?'ready':'play';$('shade').hidden=true;now=performance.now()}}
-function play(){if(mode==='ready'){mode='play';$('hint').hidden=true;now=performance.now()}}
+$('go').onclick=()=>{if(mode==='end')reset();else{mode=clock===120?'ready':'play';$('shade').hidden=true;now=performance.now();seaAudio.unlock()}}
+function play(){if(mode==='ready'){seaAudio.unlock();mode='play';$('hint').hidden=true;now=performance.now()}}
 onkeydown=e=>{
  if(['Space','KeyX'].includes(e.code)&&mode==='play'){e.preventDefault();if(!e.repeat)accelerate();return}
  if(e.code==='Escape'){if(mode==='pause')$('go').click();else if(mode!=='end')showOceanPanel();return}
@@ -710,13 +718,13 @@ function step(dt){
  }else vx=0
  let z=max(0,y+vy*dt)
  if(refill>0){refill=max(0,refill-dt);air=30-(30-breathStart)*refill/1.5;z=0;vy=0}
- if(valid(x,z))y=z;else vy=0
+ if(valid(x,z)){if(!y&&z>0)seaAudio.hit('dive',.57);y=z}else vy=0
  deepest=max(y,deepest)
  if(y>0){
  air=max(0,air-dt);checkBite()
  for(let i=Math.round(x/12)-4;i<=Math.round(x/12)+4;i++)for(const f of finds(i)){
    if(spent.has(f.i)||air<=0||hypot(f.a-x,f.b-y)>(!f.cave&&typeof f.i==='string'&&f.id===3?4.7:3.35)||!visible(f))continue
-   spent.add(f.i)
+   spent.add(f.i);seaAudio.collect(f.id)
    if(f.id===5){
      f.gain=min(5,30-air);air+=f.gain;f.gain=Math.round(f.gain);say('Воздух +'+f.gain+' с',1.2)
    }else{
@@ -732,7 +740,7 @@ function step(dt){
    return
  }
  }else if(!refill&&air<30){
- refill=1.5;breathStart=air;grip=0;vy=0
+ seaAudio.hit("surface",.43);seaAudio.hit("inhale",.65,.14);seaAudio.hit("breath",.33,.51);refill=1.5;breathStart=air;grip=0;vy=0
  if(bag){points+=bag;found.push(...held.map(f=>f.id));say('Вдох · сохранено +'+bag,1.5);bag=0;held=[]}
  else say('На поверхности · вдох',1.5)
  }
@@ -895,8 +903,136 @@ function run(ms){
  let dt=max(0,(ms-now)/1000);now=ms
  if(mode==='play'&&(document.hidden||dt>2)){pauseAway();dt=0}
  for(let r=dt;r>0&&mode==='play';r-=1/60)step(min(r,1/60))
+ if(mode==="play")seaAudio.swim(y,air,t)
  draw(min(dt,.1));requestAnimationFrame(run)
 }
 Promise.all([hero,water,loot,rock,garden,fauna,extra,gold].map(i=>i.decode())).then(()=>{prepareFauna();reset();requestAnimationFrame(run)}).catch(()=>{$('hint').textContent='Не удалось загрузить океан. Открой игру ещё раз.'})
+
+// Independent playheads on the same audio clock, independent music and effects buses.
+const seaAudio=(()=>{
+ const cues={"dive": [0.1, 0.604], "surface": [0.804, 0.96], "bubble": [1.864, 0.99], "sting": [2.954, 0.44375], "coin": [3.49775, 0.47], "pile": [4.06775, 0.53], "bag": [4.69775, 1.1], "win": [5.89775, 1.3], "ay": [7.29775, 0.41475], "ouch": [7.8125, 0.4505625], "inhale": [8.3630625, 0.6139375], "breath": [9.077, 0.65], "heart": [9.827, 0.63159375], "bite": [10.55859375, 0.5], "trash": [11.15859375, 0.9], "chest": [12.15859375, 0.79], "loss": [13.04859375, 1.48]},urls=["ocean.mp3","surface.mp3","underwater.mp3"],voices=new Set(),prefs={music:.48,effects:.8,muted:false}
+ const key='yupland.tide.audio.v1'
+ try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)))}catch{}
+ const mute=document.getElementById('seaMute')
+ let ctx,bus,fx,bed,parts=[],tracks=[],bank,waiting=[],active=false,offset=[0,0],pausedAt=null,blend=0,from=0,target=0,began=0,pulse=-1,lastBoost=-1
+ function apply(){
+   mute.setAttribute('aria-pressed',String(prefs.muted))
+   mute.setAttribute('aria-label',prefs.muted?'Включить звук':'Выключить звук')
+   if(ctx){
+     bus.gain.setTargetAtTime(prefs.muted?0:1,ctx.currentTime,.012)
+     fx.gain.setTargetAtTime(prefs.effects,ctx.currentTime,.02)
+     bed.gain.setTargetAtTime(prefs.music,ctx.currentTime,.02)
+   }
+ }
+ function level(dest,v){let a=ctx.createGain();a.gain.value=v;a.connect(dest);return a}
+ function start(){
+   if(!active||parts.length!==2||tracks.length||!ctx)return
+   const origin=ctx.currentTime+.025
+   if(pausedAt!==null)began+=origin-pausedAt
+   pausedAt=null
+   tracks=parts.map((buf,i)=>{
+     const source=ctx.createBufferSource(),mix=level(bed,(i?blend:1-blend)/Math.hypot(1-blend,blend))
+     const pad=buf.duration>80.025?1105/48000:0
+     source.buffer=buf;source.loop=true;source.loopStart=pad;source.loopEnd=pad+80
+     source.connect(mix);source.playbackRate.value=i===target||blend!==target?1:0
+     source.start(origin,pad+offset[i])
+     return {source,mix,running:source.playbackRate.value===1,since:origin}
+   })
+   update(target)
+ }
+ function update(value){
+   if(!ctx)return
+   function depth(){return from+(target-from)*(.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,ctx.currentTime-began))))}
+   if(value!==target){from=depth();began=ctx.currentTime;target=value}
+   blend=depth()
+   const k=1/Math.hypot(1-blend,blend)
+   tracks.forEach((tr,i)=>{
+     const now=ctx.currentTime
+     const audible=i===target||blend!==target
+     if(audible!==tr.running){
+       if(audible)tr.since=Math.max(now,tr.since)
+       else offset[i]=(offset[i]+Math.max(0,now-tr.since))%80
+       tr.source.playbackRate.setValueAtTime(audible?1:0,now)
+       tr.running=audible
+     }
+     tr.mix.gain.setTargetAtTime((i?blend:1-blend)*k,now,.014)
+   })
+ }
+ function unlock(){
+   if(!ctx){
+     const AC=window.AudioContext||window.webkitAudioContext
+     if(!AC)return
+     try{ctx=new AC()}catch{return}
+     const limiter=ctx.createDynamicsCompressor()
+     limiter.threshold.value=-6;limiter.ratio.value=8;limiter.connect(ctx.destination)
+     bus=level(limiter,0);fx=level(bus,prefs.effects);bed=level(bus,prefs.music);apply()
+     const decode=async url=>{
+       const response=await fetch(url)
+       if(!response.ok)throw Error('audio '+response.status)
+       return ctx.decodeAudioData(await response.arrayBuffer())
+     }
+     decode(urls[0]).then(b=>{
+       bank=b
+       for(const [args,when] of waiting)if(performance.now()-when<650)hit(...args)
+       waiting=[]
+     }).catch(()=>{waiting=[];console.warn('Эффекты недоступны')})
+     Promise.all(urls.slice(1).map(decode)).then(buffers=>{parts=buffers;start()}).catch(()=>console.warn('Музыка недоступна'))
+   }
+   if(ctx.state!=='running')ctx.resume().catch(()=>{})
+   if(mode==='play'||mode==='ready'){active=true;start()}
+ }
+ function hit(name,volume=.6,delay=0,speed=1){
+   if(!ctx||prefs.muted||document.hidden)return
+   if(!bank){if(waiting.length<12)waiting.push([[name,volume,delay,speed],performance.now()]);return}
+   const [time,length]=cues[name],src=ctx.createBufferSource(),gain=level(fx,volume)
+   const pad=bank.duration>14.65?1105/32000:0
+   src.buffer=bank;src.playbackRate.value=speed;src.connect(gain);voices.add(src)
+   src.onended=()=>{voices.delete(src);gain.disconnect()}
+   src.start(ctx.currentTime+delay,time+pad,length)
+ }
+ function silence(reset=false){
+   active=false;waiting=[];pulse=-1;lastBoost=-1
+   if(tracks.length){
+     pausedAt=ctx.currentTime
+     tracks.forEach((tr,i)=>{
+       if(tr.running)offset[i]=(offset[i]+Math.max(0,pausedAt-tr.since))%80
+     })
+   }
+   for(const {source,mix} of tracks){source.stop();mix.disconnect()}
+   tracks=[]
+   for(const src of voices)src.stop()
+   voices.clear()
+   if(reset){offset=[0,0];pausedAt=null;blend=from=target=began=0}
+ }
+ function finish(lost){
+   silence(true)
+   if(lost)hit('loss',.85)
+   else {hit('win',.55);hit('pile',.42,.12);hit('coin',.4,.74,1.3)}
+ }
+ function collect(id){
+   if(id>=6){hit('trash',.52,0,[1,.73,1.22,.84][id-6]);return}
+   hit(['coin','pile','bag','chest','chest','bubble'][id],.55,0,id===4?.8:1)
+   if(id===3||id===4)hit('bag',.48,.21)
+   if(id===4)hit('win',.35,.35)
+ }
+ function damage(id){hit(id?'sting':'bite',.69);hit(id?'ay':'ouch',.39,.12,id===2?1.08:1)}
+ function swim(depth,oxygen,time){
+   if(!ctx||!active)return
+   update(depth>0?1:0)
+   if(depth<=0||oxygen>=8){pulse=-1;return}
+   const cycle=Math.floor((time-.09)/1.05)
+   if(pulse!==cycle){pulse=cycle;hit('heart',.46+.33*(1-oxygen/8))}
+ }
+ function boostSound(){
+   if(ctx&&ctx.currentTime-lastBoost>.65){lastBoost=ctx.currentTime;hit('surface',.13,0,1.55)}
+ }
+ apply()
+ for(const event of ['pointerdown','touchend','keydown'])window.addEventListener(event,unlock,true)
+ mute.onclick=()=>{prefs.muted=!prefs.muted;apply();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+ window.addEventListener('pagehide',()=>silence())
+ return {hit,finish,collect,damage,swim,boostSound,unlock,silence}
+})()
+
 
 </script></html>
