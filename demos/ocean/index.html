@@ -958,7 +958,24 @@ const seaAudio=(()=>{
      tr.mix.gain.setTargetAtTime((i?blend:1-blend)*k,now,.014)
    })
  }
+ // Request media playback while playing. Restore the host's session on exit.
+ let previousSession,loadingBank=false,loadingThemes=false
+ function mediaSession(on){
+   try{
+     const session=navigator.audioSession
+     if(!session)return
+     if(on){
+       if(previousSession===undefined)previousSession=session.type
+       if(session.type!=='playback')session.type='playback'
+     }else if(previousSession!==undefined){
+       if(session.type==='playback')session.type=previousSession
+       previousSession=undefined
+     }
+   }catch{}
+ }
  function unlock(){
+   if(document.hidden)return
+   if(!prefs.muted)mediaSession(true)
    if(!ctx){
      const AC=window.AudioContext||window.webkitAudioContext
      if(!AC)return
@@ -966,20 +983,33 @@ const seaAudio=(()=>{
      const limiter=ctx.createDynamicsCompressor()
      limiter.threshold.value=-6;limiter.ratio.value=8;limiter.connect(ctx.destination)
      bus=level(limiter,0);fx=level(bus,prefs.effects);bed=level(bus,prefs.music);apply()
-     const decode=async url=>{
+   }
+   if(ctx.state!=='running'){
+     ctx.resume().catch(()=>{})
+     const prime=ctx.createBufferSource()
+     prime.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+     prime.connect(bus);prime.start()
+   }
+   if(mode==='play'||mode==='ready'){active=true;start()}
+   if(bank&&parts.length)return
+   const decode=async url=>{
        const response=await fetch(url)
        if(!response.ok)throw Error('audio '+response.status)
        return ctx.decodeAudioData(await response.arrayBuffer())
      }
+   if(!bank&&!loadingBank){
+     loadingBank=true
      decode(urls[0]).then(b=>{
        bank=b
        for(const [args,when] of waiting)if(performance.now()-when<650)hit(...args)
        waiting=[]
-     }).catch(()=>{waiting=[];console.warn('Эффекты недоступны')})
+     }).catch(()=>{waiting=[];console.warn('Эффекты недоступны')}).finally(()=>{loadingBank=false})
+   }
+   if(!parts.length&&!loadingThemes){
+     loadingThemes=true
      Promise.all(urls.slice(1).map(decode)).then(buffers=>{parts=buffers;start()}).catch(()=>console.warn('Музыка недоступна'))
    }
-   if(ctx.state!=='running')ctx.resume().catch(()=>{})
-   if(mode==='play'||mode==='ready'){active=true;start()}
+
  }
  function hit(name,volume=.6,delay=0,speed=1){
    if(!ctx||prefs.muted||document.hidden)return
@@ -1027,10 +1057,10 @@ const seaAudio=(()=>{
    if(ctx&&ctx.currentTime-lastBoost>.65){lastBoost=ctx.currentTime;hit('surface',.13,0,1.55)}
  }
  apply()
- for(const event of ['pointerdown','touchend','keydown'])window.addEventListener(event,unlock,true)
- mute.onclick=()=>{prefs.muted=!prefs.muted;apply();try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
- window.addEventListener('pagehide',()=>silence())
+ for(const event of ['touchstart','pointerdown','pointerup','touchend','keydown'])window.addEventListener(event,unlock,true)
+ mute.onclick=()=>{prefs.muted=!prefs.muted;apply();if(!prefs.muted)unlock();else mediaSession(false);try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();mediaSession(false)}})
+ window.addEventListener('pagehide',()=>{silence();mediaSession(false)})
  return {hit,finish,collect,damage,swim,boostSound,unlock,silence}
 })()
 
