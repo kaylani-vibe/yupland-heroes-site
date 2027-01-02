@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{margin:0;background:#00243a;font:600 15px system-ui;color:#fff4de;overflow:hidden}
-canvas{display:block;width:100vw;height:100dvh}
+canvas{-webkit-touch-callout:none;display:block;width:100vw;height:100dvh}
 #hud{position:fixed;top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(96%,510px);pointer-events:none;text-shadow:0 2px 2px #001c29;font-variant-numeric:tabular-nums}
 #hud{width:min(95%,510px);z-index:4;color:#edf8fb}
 .case,.row{display:flex;align-items:center;background:linear-gradient(#12374cef,#092339f7);border:1px solid #477f99;border-radius:14px;box-shadow:0 2px 6px #0016274a,inset 0 1px 3px #8eeaff24}
@@ -471,7 +471,7 @@ for(const [name,box] of Object.entries(oceanIcons)){
  node.innerHTML=art(...box,12)
  node.firstElementChild.style.width=node.firstElementChild.style.height='100%'
 }
-function stop(end=false){
+function showOceanPanel(end=false){
  if(mode==='end')return
  mode=end?'end':'pause';stick=null;keys={}
  const lost=end&&air<=0,shade=$('shade'),panel=$('panel')
@@ -649,19 +649,29 @@ function valid(a,b){
  return !h||((a-h.x)/(h.r+1))**2+((b-h.y)/2.6)**2>1
 }
 function say(s,n=1.6){notice=s;flash=n}
-$('pause').onclick=()=>stop()
+$('pause').onclick=()=>showOceanPanel()
 $('again').onclick=reset
 $('go').onclick=()=>{if(mode==='end')reset();else{mode=clock===120?'ready':'play';$('shade').hidden=true;now=performance.now()}}
 function play(){if(mode==='ready'){mode='play';$('hint').hidden=true;now=performance.now()}}
 onkeydown=e=>{
  if(['Space','KeyX'].includes(e.code)&&mode==='play'){e.preventDefault();if(!e.repeat)accelerate();return}
- if(e.code==='Escape'){if(mode==='pause')$('go').click();else if(mode!=='end')stop();return}
+ if(e.code==='Escape'){if(mode==='pause')$('go').click();else if(mode!=='end')showOceanPanel();return}
  if(!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code))return
  e.preventDefault();play();keys[e.code]=1
 }
 onkeyup=e=>delete keys[e.code]
-onblur=()=>{if(mode==='play')stop()}
-document.onvisibilitychange=()=>{if(document.hidden)onblur()}
+// Mobile browser chrome can blur a still-visible game during a gesture.
+let touchInput=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+window.addEventListener('pointerdown',e=>{touchInput=e.pointerType==='touch'||e.pointerType==='pen'},true)
+window.addEventListener('keydown',()=>{touchInput=false},true)
+function pauseAway(){if(mode==='play')showOceanPanel()}
+window.addEventListener('blur',()=>{
+ keys={}
+ if(document.hidden||!touchInput)pauseAway()
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAway()})
+window.addEventListener('pagehide',pauseAway)
+cv.addEventListener('contextmenu',e=>e.preventDefault())
 cv.onpointerdown=e=>{if(stick)return;cv.setPointerCapture(e.pointerId);stick={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0}}
 cv.onpointermove=e=>{if(stick?.id!==e.pointerId)return;let a=e.clientX-stick.x,b=e.clientY-stick.y,r=hypot(a,b);if(r>5)play();stick.a=a/max(36,r);stick.b=b/max(36,r)}
 cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null}
@@ -708,7 +718,7 @@ function step(dt){
    trail.push({...f,life:1})
  }
  if(air<=1e-8){
-   air=0;stop(true)
+   air=0;showOceanPanel(true)
    return
  }
  }else if(!refill&&air<30){
@@ -716,7 +726,7 @@ function step(dt){
  if(bag){points+=bag;found.push(...held.map(f=>f.id));say('Вдох · сохранено +'+bag,1.5);bag=0;held=[]}
  else say('На поверхности · вдох',1.5)
  }
- if(clock<=1e-8){clock=0;stop(true)}
+ if(clock<=1e-8){clock=0;showOceanPanel(true)}
 }
 function visible(f){
  for(let j=1;j<=16;j++){
@@ -873,7 +883,7 @@ function draw(dt){
 function run(ms){
  if(mode==="pause"||mode==="end"){now=ms;requestAnimationFrame(run);return}
  let dt=max(0,(ms-now)/1000);now=ms
- if(dt>2&&mode==='play')stop()
+ if(dt>2&&mode==='play'){if(document.hidden||!touchInput)pauseAway();dt=0}
  for(let r=dt;r>0&&mode==='play';r-=1/60)step(min(r,1/60))
  draw(min(dt,.1));requestAnimationFrame(run)
 }
