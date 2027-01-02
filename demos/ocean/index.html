@@ -740,7 +740,7 @@ function step(dt){
    return
  }
  }else if(!refill&&air<30){
- seaAudio.hit("surface",.43);seaAudio.hit("inhale",.65,.14);seaAudio.hit("breath",.33,.51);refill=1.5;breathStart=air;grip=0;vy=0
+ seaAudio.hit("surface",.43);seaAudio.hit("inhale",.65,.13);refill=1.5;breathStart=air;grip=0;vy=0
  if(bag){points+=bag;found.push(...held.map(f=>f.id));say('Вдох · сохранено +'+bag,1.5);bag=0;held=[]}
  else say('На поверхности · вдох',1.5)
  }
@@ -910,7 +910,7 @@ Promise.all([hero,water,loot,rock,garden,fauna,extra,gold].map(i=>i.decode())).t
 
 // Independent playheads on the same audio clock, independent music and effects buses.
 const seaAudio=(()=>{
- const cues={"dive": [0.1, 0.604], "surface": [0.804, 0.96], "bubble": [1.864, 0.99], "sting": [2.954, 0.44375], "coin": [3.49775, 0.47], "pile": [4.06775, 0.53], "bag": [4.69775, 1.1], "win": [5.89775, 1.3], "ay": [7.29775, 0.41475], "ouch": [7.8125, 0.4505625], "inhale": [8.3630625, 0.6139375], "breath": [9.077, 0.65], "heart": [9.827, 0.63159375], "bite": [10.55859375, 0.5], "trash": [11.15859375, 0.9], "chest": [12.15859375, 0.79], "loss": [13.04859375, 1.48]},urls=["ocean.mp3","surface.mp3","underwater.mp3"],voices=new Set(),prefs={music:.48,effects:.8,muted:false}
+ const cues={"dive": [0.1, 0.604], "surface": [0.804, 0.96], "bubble": [1.864, 0.99], "sting": [2.954, 0.44375], "coin": [3.49775, 0.47], "pile": [4.06775, 0.53], "bag": [4.69775, 1.1], "win": [5.89775, 1.3], "ay": [7.29775, 0.41475], "ouch": [7.8125, 0.4505625], "inhale": [8.3630625, 0.84], "heart": [9.827, 0.63159375], "bite": [10.55859375, 0.5], "trash": [11.15859375, 0.9], "chest": [12.15859375, 0.79], "loss": [13.04859375, 1.48]},urls=["ocean.mp3?v=7bda3881","surface.mp3","underwater.mp3"],voices=new Set(),prefs={music:.48,effects:.8,muted:false}
  const key='yupland.tide.audio.v1'
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)))}catch{}
  const mute=document.getElementById('seaMute')
